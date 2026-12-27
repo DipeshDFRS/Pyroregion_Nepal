@@ -1,0 +1,552 @@
+---
+title: "Wildfire Pyroregions of Nepal (2001–2025): Spatiotemporal Regimes and Climatic, Biophysical, and Anthropogenic Drivers"
+author:
+  - name: "Dipesh Kumar Sharma"
+    affiliations:
+      - name: "[Affiliation 1 — e.g., Université du Québec à Rimouski, Rimouski, QC, Canada]"
+    email: "[your.email@domain.com]"
+    orcid: "[0000-0000-0000-0000]"
+    corresponding: true
+  - name: "Pratistha Shrestha"
+    affiliations:
+      - name: "[Affiliation 2 — e.g., Université de Sherbrooke, Sherbrooke, QC, Canada]"
+    orcid: "[0000-0000-0000-0000]"
+date: today
+bibliography: references.bib
+# Download "springer-basic-author-date.csl" from https://www.zotero.org/styles into this folder
+# and uncomment the next line for exact Fire Ecology (Springer Nature) author-date styling:
+# csl: springer-basic-author-date.csl
+params:
+  stage1_metrics_csv: "D:/P_laptop_predictors/Fire/Output/Stage1_FuelMasked/Nepal_Stage1_Wildfire_Metrics_FGO_2001_2025_CI30.csv"
+  stage1_k5_csv:      "D:/P_laptop_predictors/Fire/Output/Stage1_AP_Pyroregions/Nepal_Pyroregions_Stage1_K5.csv"
+  stage1_profile_csv: "D:/P_laptop_predictors/Fire/Output/Stage1_AP_Pyroregions/Nepal_Pyroregions_Profile_K5.csv"
+  stage2_active_csv:  "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5/Nepal_Stage2_Active_620_K5.csv"
+  stage2_anova_csv:   "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5/Stage2_ANOVA_Tukey_Summary_K5.csv"
+  stage2_margin_csv:  "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5/Stage2_dbRDA_Marginal_Tests_K5.csv"
+  fig_map:            "D:/P_laptop_predictors/Fire/Output/Stage1_AP_Pyroregions/Nepal_Pyroregions_Map_K5.png"
+  fig_pca:            "D:/P_laptop_predictors/Fire/Output/Stage1_AP_Pyroregions/Nepal_PCA_Biplot_K5.png"
+  fig_box:            "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5/Stage2_ANOVA_Boxplots_K5.png"
+  fig_varpart:        "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5/Stage2_VarPart_4Pillars_K5.png"
+  fig_dbrda:          "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5/Stage2_dbRDA_Triplot_K5.png"
+format:
+  docx:
+    toc: false
+    number-sections: false
+    fig-dpi: 300
+    tbl-cap-location: top
+  pdf:
+    documentclass: article
+    pdf-engine: xelatex
+    mainfont: "Calibri"
+    fontsize: 11pt
+    geometry:
+      - margin=1in
+    linestretch: 1.5
+    toc: false
+    number-sections: false
+    fig-pos: "H"
+    tbl-cap-location: top
+    # Optional for Fire Ecology review submission (adds line numbers):
+    # include-in-header:
+    #   text: |
+    #     \usepackage{lineno}
+    #     \linenumbers
+  html:
+    toc: true
+    number-sections: false
+    embed-resources: true
+    theme: cosmo
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: load-saved-results
+#| include: false
+
+library(tidyverse)
+library(cluster)
+library(vegan)
+library(knitr)
+library(kableExtra)
+
+# Publication-grade Springer / Fire Ecology booktabs helper (never shrinks font size)
+fmt_tbl <- function(df, font_size = 9.0, col_widths = NULL,
+                    left_cols = 1, keep_together = TRUE) {
+  if (knitr::is_html_output()) {
+    knitr::kable(df, booktabs = TRUE) %>%
+      kableExtra::kable_styling(
+        bootstrap_options = c("hover", "condensed"),
+        full_width = TRUE,
+        font_size = round(font_size * 1.4)
+      )
+  } else {
+    ft <- flextable::flextable(df) %>%
+      flextable::border_remove() %>%
+      flextable::hline_top(part = "header",
+                           border = officer::fp_border(color = "black", width = 1.5)) %>%
+      flextable::hline_bottom(part = "header",
+                              border = officer::fp_border(color = "black", width = 0.75)) %>%
+      flextable::hline_bottom(part = "body",
+                              border = officer::fp_border(color = "black", width = 1.5)) %>%
+      flextable::bg(bg = "#F4F6F8", part = "header") %>%
+      flextable::font(fontname = "Calibri", part = "all") %>%
+      flextable::fontsize(size = font_size, part = "all") %>%
+      flextable::bold(part = "header") %>%
+      flextable::padding(padding.top = 2.5, padding.bottom = 2.5,
+                         padding.left = 4, padding.right = 4, part = "all") %>%
+      flextable::valign(valign = "center", part = "all") %>%
+      flextable::align(j = left_cols, align = "left", part = "all") %>%
+      flextable::paginate(init = keep_together, hdr_ftr = TRUE)
+
+    center_cols <- setdiff(seq_len(ncol(df)), left_cols)
+    if (length(center_cols) > 0) {
+      ft <- flextable::align(ft, j = center_cols, align = "center", part = "all")
+    }
+
+    if (!is.null(col_widths)) {
+      ft <- ft %>%
+        flextable::set_table_properties(layout = "fixed") %>%
+        flextable::width(j = seq_along(col_widths), width = col_widths)
+    } else {
+      ft <- flextable::set_table_properties(ft, layout = "autofit", width = 1)
+    }
+    ft
+  }
+}
+
+
+
+# 1. Read frozen Stage 1 & Stage 2 output tables (fast, zero heavy raster/AP/stepwise reruns)
+s1_metrics  <- read_csv(params$stage1_metrics_csv, show_col_types = FALSE)
+s1_k5       <- read_csv(params$stage1_k5_csv,      show_col_types = FALSE)
+s1_profile  <- read_csv(params$stage1_profile_csv, show_col_types = FALSE)
+s2_active   <- read_csv(params$stage2_active_csv,  show_col_types = FALSE)
+s2_anova    <- read_csv(params$stage2_anova_csv,   show_col_types = FALSE)
+s2_margin   <- read_csv(params$stage2_margin_csv,  show_col_types = FALSE)
+
+# 2. National land, fuel & eligibility totals (Stage 1A)
+n_total_units <- nrow(s1_metrics)
+tot_land_km2  <- sum(s1_metrics$Total_Land_km2, na.rm = TRUE)
+tot_fuel_km2  <- sum(s1_metrics$Fuel_km2,       na.rm = TRUE)
+fuel_pct_nat  <- 100 * tot_fuel_km2 / tot_land_km2
+tot_fires_25  <- sum(s1_metrics$Total_Fires,    na.rm = TRUE)
+tot_burn_ha25 <- sum(s1_metrics$Total_Burn_Ha,  na.rm = TRUE)
+
+elig_counts <- s1_metrics %>% count(Pyro_Eligibility)
+n_active <- elig_counts$n[elig_counts$Pyro_Eligibility == "Active_For_Clustering"]
+n_ff     <- elig_counts$n[elig_counts$Pyro_Eligibility == "Fire_Free (No Wildland Fire)"]
+n_fl     <- elig_counts$n[elig_counts$Pyro_Eligibility == "Fuel_Limited (<1 km2)"]
+n_zero_ba_active <- sum(s2_active$Total_Burn_Ha == 0, na.rm = TRUE)
+
+elig_tbl <- s1_metrics %>%
+  group_by(Pyro_Eligibility) %>%
+  summarise(
+    `Local Units (n)`         = n(),
+    `Total Area (km²)`        = round(sum(Total_Land_km2, na.rm = TRUE), 1),
+    `Wildland Fuel (km²)`     = round(sum(Fuel_km2, na.rm = TRUE), 1),
+    `Fuel Cover (%)`          = round(100 * sum(Fuel_km2, na.rm = TRUE) / sum(Total_Land_km2, na.rm = TRUE), 1),
+    `Active Fires (2001–25)`  = sum(Total_Fires, na.rm = TRUE),
+    `Burned Area (ha)`        = round(sum(Total_Burn_Ha, na.rm = TRUE), 1),
+    .groups = "drop"
+  ) %>%
+  rename(`Eligibility Class` = Pyro_Eligibility)
+
+# 3. Fast (<0.3 s) exact summary statistics from saved Stage 1 & Stage 2 matrices
+#    (PCA variance, K = 5 Silhouette width, parsimonious db-RDA Adj-R^2, axis %, varpart)
+resp_cols <- c("log_W_F", "log_BA_F", "CV_BA_Clean", "PreMon_W", "log_FRP_P95", "Night_Frac")
+Y_scaled  <- scale(as.matrix(s2_active[, resp_cols]))
+Y_dist    <- dist(Y_scaled, method = "euclidean")
+
+pca_fit   <- prcomp(Y_scaled, center = FALSE, scale. = FALSE)
+pca_var   <- round(100 * summary(pca_fit)$importance[2, 1:2], 1)
+sil_k5    <- mean(silhouette(as.integer(factor(s2_active$Pyro_Code)), Y_dist)[, 3])
+
+# Reconstruct exact parsimonious db-RDA & 4-pillar varpart using saved selected drivers (<0.3 s)
+sel_drivers <- s2_margin %>%
+  filter(!str_detect(Driver, "^Residual"), !is.na(F)) %>%
+  pull(Driver)
+n_sel_drivers <- length(sel_drivers)
+
+X_sel    <- as.data.frame(scale(s2_active[, sel_drivers, drop = FALSE]))
+mod_step <- dbrda(Y_dist ~ ., data = X_sel)
+r2_step  <- RsquareAdj(mod_step)
+eig_rda  <- eigenvals(mod_step, model = "constrained")
+rda_tot_pct  <- round(100 * eig_rda[1:2] / mod_step$tot.chi, 1)
+rda_con_pct  <- round(100 * sum(eig_rda[1:2]) / sum(eig_rda), 1)
+rda_global_F <- round((mod_step$CCA$tot.chi / mod_step$CCA$rank) /
+                        (mod_step$CA$tot.chi / (nrow(X_sel) - mod_step$CCA$rank - 1)), 2)
+
+# 4-pillar variation partitioning fractions
+drv_pillar <- s2_margin %>%
+  filter(Driver %in% sel_drivers) %>%
+  select(Driver, Pillar) %>%
+  deframe()
+pillar_grp <- split(sel_drivers, drv_pillar[sel_drivers])
+pillar_grp <- pillar_grp[map_int(pillar_grp, length) > 0]
+vp_fit     <- do.call(varpart, c(list(Y = Y_dist), unname(map(pillar_grp, ~ X_sel[, .x, drop = FALSE]))))
+vp_ind     <- vp_fit$part$indfract
+vp_pure    <- setNames(round(100 * vp_ind$Adj.R.square[seq_along(pillar_grp)], 1), names(pillar_grp))
+vp_total   <- round(100 * r2_step$adj.r.squared, 1)
+vp_shared  <- round(vp_total - sum(pmax(vp_pure, 0)), 1)
+
+# Helper to pull single pyroregion stats cleanly for inline Results text
+p_stat <- function(code, col) {
+  val <- s1_profile %>% filter(Pyro_Code == code) %>% pull(all_of(col))
+  val[1]
+}
+
+# Top univariate (ANOVA) and multivariate (db-RDA) drivers for inline Results prose
+n_anova_vars <- nrow(s2_anova)
+n_anova_sig  <- sum(s2_anova$p_ANOVA == "<0.001" | suppressWarnings(as.numeric(s2_anova$p_ANOVA)) < 0.05, na.rm = TRUE)
+top_anova    <- s2_anova %>% arrange(desc(Eta2)) %>% slice_head(n = 5)
+top_margin   <- s2_margin %>% filter(!str_detect(Driver, "^Residual"), !is.na(F)) %>% arrange(desc(F)) %>% slice_head(n = 5)
+n_pa_imputed <- if ("Census_Imputed_PA" %in% names(s2_active)) sum(s2_active$Census_Imputed_PA, na.rm = TRUE) else NA_integer_
+```
+
+# Abstract {.unnumbered}
+
+**Background:** *[To be completed: 2--3 sentences stating wildfire context in Nepal, the gap in quantitative national pyroregion classification, and the two-stage objective of this study. Maximum 500 words total for Abstract; no citations.]*
+
+**Results:** Across Nepal's `r n_total_units` local administrative units (`r scales::comma(tot_land_km2, accuracy = 1)` km² total area; `r sprintf("%.1f%%", fuel_pct_nat)` flammable wildland fuel), `r n_active` fire-active municipalities (`r scales::comma(tot_fires_25)` wildland MODIS detections; `r scales::comma(tot_burn_ha25, accuracy = 1)` ha burned area, 2001--2025) clustered via Affinity Propagation into five distinct pyroregions: Hyper-Active Extreme-Burn (`P1 [HEB]`, n = `r p_stat("HEB", "n_Units")`), High-Burn Recurrent Pre-Monsoon (`P2 [HRP]`, n = `r p_stat("HRP", "n_Units")`), Moderate Nocturnal Pre-Monsoon (`P3 [MNP]`, n = `r p_stat("MNP", "n_Units")`), High-Intensity Winter/Post-Monsoon (`P4 [HIW]`, n = `r p_stat("HIW", "n_Units")`), and Episodic Low-Intensity Pre-Monsoon (`P5 [ELP]`, n = `r p_stat("ELP", "n_Units")`). Univariate ANOVA showed strong differentiation across climatic, topographic, biophysical, and socioeconomic gradients (`r n_anova_sig` of `r n_anova_vars` predictors significant at $p < 0.05$). Forward-selected distance-based redundancy analysis retained `r n_sel_drivers` non-collinear drivers explaining `r sprintf("%.1f%%", vp_total)` of total wildfire regime variance (adjusted $R^2$, $F = `r rda_global_F`$, $p = 0.001$), led by `r top_margin$Driver[1]` ($F = `r top_margin$F[1]`$),`r top_margin$Driver[2]` ($F = `r top_margin$F[2]`$), and `r top_margin$Driver[3]`($F =`r top_margin$F[3]`$).
+
+**Conclusions:** *[To be completed: 2--3 sentences summarizing the ecological significance of Nepal's five pyroregions and actionable implications for pyroregion-tailored wildfire management and climate adaptation.]*
+
+**Keywords:** *[Provide 3--10 keywords not already appearing in the manuscript title, e.g.: Affinity Propagation; Burned area; Fire radiative power; Himalaya; Human modification; MODIS; Pyrogeography; Redundancy analysis]*
+
+------------------------------------------------------------------------
+
+# Background
+
+*[To be completed later. Suggested structure for Fire Ecology:]*
+
+1.  *Global and South Asian/Himalayan wildfire context: shifting fire regimes under monsoon variability, topography, and rural land-use change.*
+2.  *Pyrogeography and pyroregion delineation: why administrative-unit classification (e.g., Affinity Propagation; @elia2022) bridges satellite fire ecology and operational municipal governance.*
+3.  *Knowledge gaps in Nepal: existing studies focus on national/provincial hotspot trends or single-season fire counts rather than multi-dimensional fire regimes (density, area, inter-annual variability, seasonality, intensity, and diurnal behavior) linked to integrated climatic, topographic, fuel, and socioeconomic controls.*
+4.  *Study objectives and hypotheses (Stage 1: delineate fuel-masked municipal pyroregions across 2001--2025; Stage 2: quantify univariate differences and multivariate explanatory power across four driver pillars).*
+
+------------------------------------------------------------------------
+
+# Methods
+
+## Study area
+
+Nepal spans an extreme physiographic and climatic gradient from the subtropical Terai plains (\~60 m a.s.l.) through the Siwalik (Chure) foothills and Middle Mountains to the High Himalaya (\>8,000 m a.s.l.), encompassing five major physiographic zones and a pronounced east--west monsoon aridity gradient. Under Nepal's federal administrative structure, the country is divided into `r n_total_units` local administrative units comprising 753 municipalities (*Gaunpalika*, *Nagarpalika*, *Upamahanagarpalika*, and *Mahanagarpalika*) and 22 designated protected areas (National Parks, Wildlife Reserves, Hunting Reserves, and Conservation/Development Areas). Two multipart municipal polygons in the official national boundary layer (*BARDIYA: Bansagadhi* and *NAWALPARASI_E: Binayee Tribeni*, originally 777 polygons) were dissolved to yield `r n_total_units` unique analytical units (`Unit_ID`). Wildfire activity is strongly seasonal, peaking during the hot, dry pre-monsoon period (March--May), declining sharply during the southwest summer monsoon (June--September), and exhibiting localized post-monsoon and winter burning (October--February), particularly in high-elevation grasslands and shrublands.
+
+## Wildland fuel masking and Stage 1 wildfire regime metrics (2001--2025)
+
+To isolate wildland fire regimes from open agricultural crop-residue burning and normalize municipal fire activity by available flammable landscape area, we adapted the two-stage pyroregion framework of @elia2022 to Nepal's 30 m land-cover structure. Flammable wildland fuel was defined using the 2013 National Land Cover Monitoring System (NLCMS; 30 m resolution; @icimod2022)---representing the exact temporal midpoint of the 2001--2025 study period---as the combined area of Forest (class 4), Grassland (class 10), and Other Wooded Land (OWL; class 11). Exact geodesic land-cover areas ($\text{km}^2$ and $\%$ cover) were extracted per municipality via `exactextractr` [@baston2023].
+
+Twenty-five years of monthly burned area (2001--2025) were derived from MODIS Collection 6.1 `MCD64A1` monthly burn-date GeoTIFFs (\~500 m; @giglio2018). To prevent agricultural burning inside mixed forest--cropland pixels from inflating wildland burned area, the 30 m binary wildland fuel layer was resampled to exact fractional fuel cover (`0–1`) on the 500 m MCD64 grid, and each burned pixel's geodesic area (ha) was weighted by its wildland fuel fraction. Monthly binary burn layers were composited into annual and three-season unions---pre-monsoon (March--May), monsoon (June--September), and post-monsoon/winter (October--February)---and summed across years to track pixel-level reburn counts (restricted to pixels with $\ge 10\%$ wildland fuel). From these layers, we derived municipal cumulative burned area (`Total_Burn_Ha`), annual mean burned area (`Mean_Burn_Ha`), fire recurrence (`Years_Burned / 25`), inter-annual coefficient of variation of burned area (`CV_BA`), reburn fraction (`Reburned_Ge2_Ha / Ever_Burned_Ha`), mean fire return interval (`Mean_FRI_Years`), and seasonal burned-area shares.
+
+Active-fire detections (2001--2025) were compiled from MODIS Collection 6.1 FIRMS Archive and Near Real-Time (NRT) shapefiles, deduplicated by coordinates, acquisition date/time, and satellite, and filtered to presumed vegetation fires (`TYPE == 0` or NRT), confidence $\ge 50\%$ , and positive Fire Radiative Power (`FRP > 0`). To exclude strictly agricultural plains detections while accommodating MODIS 1 km geolocation uncertainty, active fires were filtered against a 1-pixel (\~500 m) buffered wildland fuel mask ($\ge 5\%$ wildland fuel) before spatial joining to the `r n_total_units` local units. Municipal active-fire metrics included annual fire count (`Mean_Fires_Yr`), seasonal shares (`PreMon_W`, `Monsoon_W`, `PostWin_W`), 95th-percentile intensity (`FRP_P95`, MW), High-Intensity Fire Ratio (`HIFR`, fraction exceeding the national wildland 90th-percentile FRP, verified against scan-track area-normalized FRP for off-nadir stability), circular seasonality, and nocturnal detection share (`Night_Frac`).
+
+Following @elia2022, municipal fire counts and burned area were normalized by flammable wildland fuel area (`Fuel_km2`, $\text{km}^2$): active-fire density ($W/F$, detections $\text{km}^{-2}\text{ yr}^{-1}$), burned-area density ($BA/F$, $\text{ha km}^{-2}\text{ yr}^{-1}$), radiative-power density ($FRP/F$, $\text{MW km}^{-2}\text{ yr}^{-1}$), and mean burned area per detection ($BA/WE$, $\text{ha detection}^{-1}$). Prior to clustering, units with $< 1\text{ km}^2$ of wildland fuel (`Fuel_Limited`) and units with zero MODIS wildland fire records (`Fire_Free`) were separated cartographically to prevent tiny-denominator inflation and zero-inflation distortion.
+
+## Stage 1 pyroregion classification via Affinity Propagation
+
+Among the `r n_active` fire-active units (`Active_For_Clustering`), `r n_zero_ba_active` municipalities recorded MODIS active-fire detections (`Total_Fires > 0`) but zero 500 m MCD64 burned area (`Total_Burn_Ha == 0`), reflecting rare, small-extent fires below the 500 m detection threshold. Assigning `CV_BA = 0` to these units would erroneously group them with chronic low-variability burn regimes; therefore, we assigned them the theoretical single-year-in-25 coefficient of variation ($\text{CV}_{\text{clean}} = \sqrt{24} \approx 4.90$).
+
+After screening pairwise correlations ($|r| < 0.70$) to eliminate metric redundancy, six non-redundant wildfire regime indicators were selected for clustering: $\log(1 + W/F)$, $\log(1 + BA/F)$, $\text{CV}_{\text{clean}}$, pre-monsoon active-fire share (`PreMon_W`), $\log(1 + \text{FRP}_{P95})$, and nocturnal active-fire fraction (`Night_Frac`). All six metrics were $Z$-standardized to zero mean and unit variance, and pairwise similarity was computed as negative squared Euclidean distance (`negDistMat`, $r = 2$). We applied Affinity Propagation [@frey2007] using the `apcluster` package [@bodenhofer2011] in R, first evaluating unconstrained preference quantiles ($q \in [0, 0.5]$) and then systematically benchmarking exact exemplar-optimized solutions (`apclusterK`) across $K = 4\text{–}10$ using mean Silhouette width, percentage of negative silhouettes, Calinski--Harabasz index, Dunn index, and cluster size balance. The optimal $K = 5$ solution was selected and ordered from highest to lowest mean $BA/F$ (`P1 [HEB]` to `P5 [ELP]`). Multivariate cluster separation was visualized using Principal Component Analysis (PCA) on the six standardized features.
+
+## Stage 2 environmental and anthropogenic predictors
+
+To explain the environmental and human controls differentiating Nepal's five pyroregions, we assembled a cross-sectional municipal predictor matrix (one time-integrated summary row per local unit across `r n_total_units` units, avoiding annual pseudoreplication) spanning four conceptual pillars (41 candidate variables total):
+
+1.  **Climate and fire weather (14 variables):** Extracted via Google Earth Engine (GEE) across 2001--2025 (area-weighted by `Poly_Area_km2` when dissolving the two multipart units): annual, pre-monsoon (Mar--May), and post-monsoon/winter (Oct--Feb) daytime Land Surface Temperature (`MOD11A2`), including mean annual pre-monsoon peak LST (`Temp_PreMon_Max`); annual, pre-monsoon, post-monsoon/winter precipitation, dry-season precipitation share, and inter-annual pre-monsoon precipitation CV (`CHIRPS Daily`; @funk2015); pre-monsoon actual evapotranspiration (`MOD16A2GF`); pre-monsoon Vapor Pressure Deficit (`PreMon_VPD_kPa`), Climatic Water Deficit (`PreMon_CWD_mm`), 10 m wind speed (`PreMon_Wind_ms`), and soil moisture (`PreMon_SoilMoist_mm`) from TerraClimate (2001--2024; @abatzoglou2018); cloud-masked pre-monsoon Gao NIR--SWIR canopy water index (`Gao_NDWI_PreMon`, `MOD09A1`; @gao1996); and post-monsoon/winter fractional snow cover (`Snow_PostWin_Pct`, `MOD10A1`).
+2.  **Topography and geography (7 variables):** Mean elevation, mean slope, south-facing slope share ($135^\circ\text{–}225^\circ$), and 30 m Terrain Ruggedness Index (`TRI_30m`) from Copernicus GLO-30 DEM; interior municipal centroid `Longitude` and `Latitude`; and municipal `River_Density` ($\text{km km}^{-2}$) derived from OpenStreetMap waterways projected to UTM Zone 45N (`EPSG:32645`).
+3.  **Biophysical and fuel structure (9 variables):** 25-year mean pre-monsoon `NDVI` (`MOD13A1`); 2013 NLCMS 30 m land-cover percentages (`Forest_Pct`, `Grassland_Pct`, `OWL_Pct`, `Cropland_Pct`, `Builtup_Pct`, and `Bare_Snow_Pct`); 30 m wildland fuel--cropland edge density (`Fuel_Crop_Edge_mha`, $\text{m ha}^{-1}$ via rook-contiguity focal convolution); and fractional Protected Area coverage (`Protected_Area_Pct`, WDPA).
+4.  **Socioeconomic and anthropogenic pressure (11 variables):** 2020 human population density and 2000--2020 stabilized percentage population change (JRC GHSL 100 m); mean VIIRS nighttime lights (2013--2024); Global Human Modification index (`Human_Mod_gHM`; @kennedy2019); motorable OpenStreetMap `Road_Density` ($\text{km km}^{-2}$, excluding footpaths/steps); official Nepal National Population and Housing Census 2021 municipal indicators [@nso2023]---household absenteeism abroad (`Abs_Abroad_HH_Pct`) and total absenteeism (`Abs_Total_HH_Pct`), fuelwood cooking dependence (`Fuelwood_HH_Pct`), adult (15+) literacy rate (`Literacy_Rate`), and agricultural employment share (`Agri_Pct`)---crosswalked 1:1 across all 753 municipalities (accounting for 36 official post-2017 municipal renamings); and livestock wet biomass (\~1 km) extracted from the SPECTRE global threat database [@branco2024] via the `gecko` package. Because the 22 uninhabited Protected Area polygons lack municipal census households (`r n_pa_imputed` fire-active park units), their census rates were imputed as the mean of contiguous bordering buffer-zone municipalities (`sf::st_touches()`) to prevent listwise exclusion of high-burn park units during multivariate ordination.
+
+## Statistical analysis
+
+Univariate differences among the five pyroregions across all `r n_anova_vars` predictors were tested using one-way ANOVA with Tukey's Honestly Significant Difference (HSD) post-hoc comparisons ($\alpha = 0.05$, summarized via compact letter displays) and eta-squared ($\eta^2$) effect sizes. To verify robustness against unequal group variances and non-normality, heteroscedastic Welch's ANOVA and non-parametric Kruskal--Wallis tests were computed alongside standard ANOVA for every variable.
+
+To evaluate joint multivariate environmental and anthropogenic controls on Nepal's six wildfire regime metrics, we conducted distance-based redundancy analysis (`vegan::dbrda`; @oksanen2024) on the standardized Euclidean response dissimilarity matrix across all `r n_active` fire-active units. Prior to ordination, predictors were screened in two steps to remove multicollinearity: (i) iterative pairwise correlation filtering ($|r| \ge 0.70$), retaining whichever variable exhibited the larger univariate ANOVA $\eta^2$ from each collinear pair, and (ii) iterative Variance Inflation Factor pruning ($\text{VIF} \ge 5.0$). Parsimonious variable selection was performed via forward stepwise selection (`vegan::ordiR2step`) using the double-stopping criterion of @blanchet2008 ($\alpha = 0.05$ and cumulative adjusted $R^2$ bounded by the full screened model; 999 permutations). Global, canonical-axis, and marginal driver significance were assessed with 999 permutation tests (`anova.cca`). Finally, adjusted $R^2$ variance was partitioned into unique and shared contributions of the four predictor pillars---Climate, Topography, Biophysical, and Socioeconomic---using `vegan::varpart()`. All analyses were performed in R (v. 4.x) and Google Earth Engine.
+
+------------------------------------------------------------------------
+
+# Results
+
+## National wildland fuel coverage and pre-clustering eligibility
+
+Across Nepal's `r n_total_units` local units (`r scales::comma(tot_land_km2, accuracy = 1)` km²), flammable wildland vegetation (Forest, Grassland, and OWL) covered `r scales::comma(tot_fuel_km2, accuracy = 1)` km² (`r sprintf("%.1f%%", fuel_pct_nat)` of total national land area). Between 2001 and 2025, `r scales::comma(tot_fires_25)` wildland-masked MODIS active-fire detections and `r scales::comma(tot_burn_ha25, accuracy = 1)` ha of fuel-weighted burned area were recorded nationwide. Pre-clustering eligibility screening identified `r n_active` fire-active municipalities (`r sprintf("%.1f%%", 100 * n_active / n_total_units)` of all units), `r n_fl` fuel-limited units ($< 1\text{ km}^2$ wildland fuel, primarily densely cultivated Terai and urban Kathmandu Valley municipalities), and `r n_ff` fire-free wildland units (Table 1).
+
+
+**Table 1.** Pre-clustering eligibility classification of Nepal's 775 local administrative units based on 2013 ICIMOD NLCMS (30 m) wildland fuel area (Forest + Grassland + Other Wooded Land) and MODIS wildfire activity (2001–2025; FIRMS confidence ≥ 50%).
+
+**Table 1.** Pre-clustering eligibility classification of Nepal's 775 local administrative units based on 2013 ICIMOD NLCMS (30 m) wildland fuel area (Forest + Grassland + Other Wooded Land) and MODIS wildfire activity (2001–2025; FIRMS confidence ≥ 50%).
+
+```{r}
+elig_pub <- elig_tbl %>%
+  dplyr::mutate(`Eligibility Class` = dplyr::case_when(
+    `Eligibility Class` == "Active_For_Clustering" ~ "Fire-Active (Clustered)",
+    `Eligibility Class` == "Fuel_Limited (<1 km2)" ~ "Fuel-Limited (<1 km²)",
+    TRUE ~ `Eligibility Class`
+  ))
+
+fmt_tbl(elig_pub, font_size = 9.0,
+        col_widths = c(1.85, 0.72, 0.80, 0.85, 0.68, 0.80, 0.80))
+```
+
+
+
+
+## Five wildfire pyroregions of Nepal (2001--2025)
+
+Affinity Propagation on the six standardized, non-redundant wildfire regime metrics identified five distinct, spatially cohesive pyroregions across the `r n_active` fire-active municipalities (mean Silhouette width = `r sprintf("%.3f", sil_k5)`), ordered by decreasing mean fuel-normalized burned area (Table 2; @fig-map). Principal Component Analysis confirmed clear multivariate separation across the five regimes, with PC1 (`r pca_var[1]`%) and PC2 (`r pca_var[2]`%) jointly explaining `r sum(pca_var)`% of total wildfire regime variance (@fig-pca):
+
+-   **P1 (HEB) --- Hyper-Active Extreme-Burn** (`n =` `r p_stat("HEB", "n_Units")`, exemplar: *`r p_stat("HEB", "Exemplar_Unit")`*): Concentrated in lowland Terai--Siwalik protected areas and contiguous sal (*Shorea robusta*)/savanna corridors, exhibiting the highest active-fire density (`r p_stat("HEB", "W_F_Mean")` detections $\text{km}^{-2}\text{ yr}^{-1}$), extreme burned-area density (`r p_stat("HEB", "BA_F_Mean")` $\text{ha km}^{-2}\text{ yr}^{-1}$), near-annual recurrence (`r p_stat("HEB", "Fire_Rec_Mean")`), high pixel reburn fraction (`r p_stat("HEB", "Reburn_Mean")`), low inter-annual variability (`CV =` `r p_stat("HEB", "CV_BA_Clean")`), and strong pre-monsoon dominance (`PreMon_W =` `r p_stat("HEB", "PreMon_W_Mean")`).
+-   **P2 (HRP) --- High-Burn Recurrent Pre-Monsoon** (`n =` `r p_stat("HRP", "n_Units")`, exemplar: *`r p_stat("HRP", "Exemplar_Unit")`*): Distributed across the Siwalik hills, Inner Terai valleys, and western Mid-Hills, characterized by elevated active-fire density (`r p_stat("HRP", "W_F_Mean")` $\text{km}^{-2}\text{ yr}^{-1}$) and burned-area density (`r p_stat("HRP", "BA_F_Mean")` $\text{ha km}^{-2}\text{ yr}^{-1}$), strong pre-monsoon seasonality (`PreMon_W =` `r p_stat("HRP", "PreMon_W_Mean")`), high fire recurrence (`r p_stat("HRP", "Fire_Rec_Mean")`), and moderate inter-annual variability (`CV =` `r p_stat("HRP", "CV_BA_Clean")`).
+-   **P3 (MNP) --- Moderate Nocturnal Pre-Monsoon** (`n =` `r p_stat("MNP", "n_Units")`, exemplar: *`r p_stat("MNP", "Exemplar_Unit")`*): Spanning rugged Middle Mountain landscapes, distinguished by moderate fire density (`r p_stat("MNP", "W_F_Mean")` $\text{km}^{-2}\text{ yr}^{-1}$), substantially lower burned-area density (`r p_stat("MNP", "BA_F_Mean")` $\text{ha km}^{-2}\text{ yr}^{-1}$), pre-monsoon timing (`PreMon_W =` `r p_stat("MNP", "PreMon_W_Mean")`), and the highest nighttime detection share across all five pyroregions (`Night_Frac =` `r p_stat("MNP", "Night_Frac_Mean")`).
+-   **P4 (HIW) --- High-Intensity Winter/Post-Monsoon** (`n =` `r p_stat("HIW", "n_Units")`, exemplar: *`r p_stat("HIW", "Exemplar_Unit")`*): Occupying High Mountain and upper Mid-Hill municipalities, uniquely defined by winter/post-monsoon burning (`PostWin_W =` `r p_stat("HIW", "PostWin_W_Mean")` vs. `PreMon_W =` `r p_stat("HIW", "PreMon_W_Mean")`), elevated 95th-percentile fire radiative power (`FRP_P95 =` `r p_stat("HIW", "FRP_P95_Mean")` MW; `HIFR =` `r p_stat("HIW", "HIFR_Mean")`), and high inter-annual variability (`CV =` `r p_stat("HIW", "CV_BA_Clean")`).
+-   **P5 (ELP) --- Episodic Low-Intensity Pre-Monsoon** (`n =` `r p_stat("ELP", "n_Units")`, exemplar: *`r p_stat("ELP", "Exemplar_Unit")`*): Covering fragmented eastern/central Mid-Hill and peri-urban hill municipalities with sparse ignitions (`W_F =` `r p_stat("ELP", "W_F_Mean")` $\text{km}^{-2}\text{ yr}^{-1}$), minimal detectable burned area (`BA_F =` `r p_stat("ELP", "BA_F_Mean")` $\text{ha km}^{-2}\text{ yr}^{-1}$), lowest fire intensity (`FRP_P95 =` `r p_stat("ELP", "FRP_P95_Mean")` MW), and extreme inter-annual episodicity (`CV =` `r p_stat("ELP", "CV_BA_Clean")`).
+
+
+**Table 2.** Wildfire regime profiles and Affinity Propagation exemplars for Nepal's five pyroregions (2001–2025; n = 620 fire-active municipalities), ordered from highest to lowest mean fuel-normalized burned area (BA/F).
+
+```{r}
+prof_pub <- s1_profile %>%
+  dplyr::arrange(Pyroregion) %>%
+  dplyr::transmute(
+    Col_Header = paste0(Pyroregion, "\n(", Pyro_Code, ")"),
+    `Local administrative units (n)`                     = sprintf("%d",   as.integer(n_Units)),
+    `Median wildland fuel area (km²)`                    = sprintf("%.2f", as.numeric(Fuel_km2_Med)),
+    `Active-fire density, W/F (detections km⁻² yr⁻¹)`    = sprintf("%.2f", as.numeric(W_F_Mean)),
+    `Burned-area density, BA/F (ha km⁻² yr⁻¹)`           = sprintf("%.2f", as.numeric(BA_F_Mean)),
+    `Burned area per detection, BA/WE (ha detection⁻¹)`  = sprintf("%.2f", as.numeric(BA_WE_Mean)),
+    `Fire recurrence (proportion of 25 yrs)`             = sprintf("%.2f", as.numeric(Fire_Rec_Mean)),
+    `Pixel reburn fraction (≥2 burn years)`              = sprintf("%.2f", as.numeric(Reburn_Mean)),
+    `Inter-annual variability (CV_BA, cleaned)`          = sprintf("%.2f", as.numeric(CV_BA_Clean)),
+    `Pre-monsoon active-fire share (Mar–May)`            = sprintf("%.2f", as.numeric(PreMon_W_Mean)),
+    `Post-monsoon/winter active-fire share (Oct–Feb)`    = sprintf("%.2f", as.numeric(PostWin_W_Mean)),
+    `95th-percentile fire radiative power, FRP_P95 (MW)` = sprintf("%.2f", as.numeric(FRP_P95_Mean)),
+    `High-intensity fire ratio (HIFR)`                   = sprintf("%.2f", as.numeric(HIFR_Mean)),
+    `Nocturnal active-fire fraction`                     = sprintf("%.2f", as.numeric(Night_Frac_Mean)),
+    `Cluster exemplar municipality`                      = stringr::str_replace(Exemplar_Unit, ":\\s*", ":\n")
+  ) %>%
+  tidyr::pivot_longer(-Col_Header, names_to = "Wildfire regime metric", values_to = "Value") %>%
+  tidyr::pivot_wider(names_from = Col_Header, values_from = Value)
+
+ft_prof <- fmt_tbl(
+  prof_pub,
+  font_size     = 8.8,
+  col_widths    = c(2.40, 0.80, 0.80, 0.80, 0.80, 0.80),
+  left_cols     = 1,
+  keep_together = TRUE
+)
+
+if (inherits(ft_prof, "flextable")) {
+  ft_prof <- ft_prof %>%
+    flextable::hline(i = nrow(prof_pub) - 1, part = "body",
+                     border = officer::fp_border(color = "#B0B0B0", width = 0.5)) %>%
+    flextable::italic(i = nrow(prof_pub), j = 2:ncol(prof_pub), part = "body")
+}
+
+ft_prof
+```
+
+
+
+
+```{r}
+#| label: fig-map
+#| fig-cap: "Spatial distribution of Nepal's five wildfire pyroregions across 775 local administrative units (2001–2025). Active wildland-fire municipalities (n = 620) were classified via Affinity Propagation on six fuel-normalized wildfire regime metrics; municipalities with <1 km² flammable wildland fuel (Fuel-Limited) or zero MODIS wildland fire records (Fire-Free) are mapped separately."
+#| out-width: "100%"
+
+knitr::include_graphics(params$fig_map)
+```
+
+```{r}
+#| label: fig-pca
+#| fig-cap: !expr sprintf("Principal component analysis (PCA) biplot of the six standardized wildfire regime metrics separating Nepal's five Affinity Propagation pyroregions (2001–2025; n = %d fire-active municipalities). PC1 (%.1f%%) and PC2 (%.1f%%) together explain %.1f%% of regime variance. Shaded ellipses show 68%% data dispersion around cluster centroids, and arrows denote metric loadings.", n_active, pca_var[1], pca_var[2], sum(pca_var))
+#| out-width: "100%"
+
+knitr::include_graphics(params$fig_pca)
+```
+
+## Univariate environmental and anthropogenic differentiation
+
+One-way ANOVA revealed highly significant environmental and socioeconomic separation across Nepal's five pyroregions, with `r n_anova_sig` of `r n_anova_vars` candidate variables differing significantly at $p < 0.05$ (corroborated across both Welch's heteroscedastic ANOVA and Kruskal--Wallis tests; Table 3; @fig-boxplots). The largest univariate effect sizes ($\eta^2$) were observed for **`r top_anova$Variable[1]`** ($\eta^2 = `r top_anova$Eta2[1]`$, $F =`r top_anova$F_stat[1]`$), **`r top_anova$Variable[2]`** ($\eta^2 = `r top_anova$Eta2[2]`$, $F =`r top_anova$F_stat[2]`$), **`r top_anova$Variable[3]`** ($\eta^2 = `r top_anova$Eta2[3]`$, $F =`r top_anova$F_stat[3]`$), **`r top_anova$Variable[4]`** ($\eta^2 = `r top_anova$Eta2[4]`$, $F =`r top_anova$F_stat[4]`$), and **`r top_anova$Variable[5]`** ($\eta^2 = `r top_anova$Eta2[5]`$, $F =`r top_anova$F_stat[5]`$), underscoring the dominant alignment of pyroregions along Nepal's coupled thermal--altitudinal--aridity, fuel-structure, and human-modification gradients.
+
+
+**Table 3.** Univariate environmental and anthropogenic differentiation across Nepal's five pyroregions (n = 620 fire-active municipalities, 2001–2025). Group values report mean ± SD with Tukey HSD compact letter displays (distinct letters indicate pairwise p < 0.05), alongside one-way ANOVA F-statistics, effect sizes (η²), Welch ANOVA p-values, and Kruskal–Wallis (KW) p-values.
+
+```{r}
+anova_pub <- s2_anova %>%
+  dplyr::rename(
+    `Predictor variable` = Variable,
+    `P1 (HEB)`           = HEB,
+    `P2 (HRP)`           = HRP,
+    `P3 (MNP)`           = MNP,
+    `P4 (HIW)`           = HIW,
+    `P5 (ELP)`           = ELP,
+    `F`                  = F_stat,
+    `η²`                 = Eta2,
+    `p\n(ANOVA)`         = p_ANOVA,
+    `p\n(Welch)`         = p_Welch,
+    `p\n(KW)`            = p_KW
+  )
+
+ft_anova <- fmt_tbl(
+  anova_pub,
+  font_size     = 7.8,
+  col_widths    = c(0.76, 1.24, 0.96, 0.96, 0.96, 0.96, 0.96, 0.44, 0.42, 0.45, 0.45, 0.44),
+  left_cols     = c(1, 2),
+  keep_together = FALSE
+)
+
+if (inherits(ft_anova, "flextable")) {
+  pillar_breaks <- which(anova_pub$Pillar[-1] != anova_pub$Pillar[-nrow(anova_pub)])
+  if (length(pillar_breaks) > 0) {
+    ft_anova <- flextable::hline(
+      ft_anova, i = pillar_breaks, part = "body",
+      border = officer::fp_border(color = "#B0B0B0", width = 0.5)
+    )
+  }
+}
+
+ft_anova
+```
+
+
+
+```{r}
+#| label: fig-boxplots
+#| fig-cap: "Distribution of the top 12 environmental and anthropogenic predictors ranked by univariate ANOVA effect size (η²) across Nepal's five wildfire pyroregions (P1 [HEB] to P5 [ELP]). Distinct letters above boxplots denote statistically significant pairwise differences (Tukey HSD, p < 0.05)."
+#| out-width: "100%"
+
+knitr::include_graphics(params$fig_box)
+```
+
+## Multivariate drivers and four-pillar variation partitioning
+
+Pairwise collinearity filtering ($|r| \ge 0.70$) and iterative VIF pruning ($\text{VIF} \ge 5.0$) reduced the 41 candidate predictors to 20 non-collinear variables (all $\text{VIF} \le 5.00$). Forward stepwise selection (`ordiR2step`) retained **`r n_sel_drivers` significant drivers** spanning all four pillars---Climate (2), Topography (2), Biophysical (5), and Socioeconomic (6)---explaining **`r sprintf("%.1f%%", vp_total)`** of total wildfire regime variance (parsimonious adjusted $R^2 = `r sprintf("%.3f", r2_step$adj.r.squared)`$, global $F =`r rda_global_F`$, $p = 0.001$; Table 4). The first two canonical axes accounted for **`r rda_tot_pct[1]`%** (`dbRDA1`) and **`r rda_tot_pct[2]`%** (`dbRDA2`) of total regime variance (**`r rda_con_pct`%\*\* of constrained variance; @fig-dbrda).
+
+In marginal permutation tests (holding all other selected predictors constant; Table 4), the strongest unique predictors were **`r top_margin$Driver[1]`** ($F = `r top_margin$F[1]`$, $p =`r top_margin[['Pr(>F)']][1]`$), **`r top_margin$Driver[2]`** ($F = `r top_margin$F[2]`\$, $p = `r top_margin[['Pr(>F)']][2]`$), **`r top_margin$Driver[3]`** ($F = `r top_margin$F[3]`$, $p =`r top_margin[['Pr(>F)']][3]`$), **`r top_margin$Driver[4]`** ($F = `r top_margin$F[4]`\$, $p = `r top_margin[['Pr(>F)']][4]`$), and **`r top_margin$Driver[5]`** ($F = `r top_margin$F[5]`$, $p =`r top_margin[['Pr(>F)']][5]`$). Four-pillar variation partitioning (@fig-varpart) revealed that shared multi-pillar variance accounted for approximately **`r sprintf("%.1f%%", vp_shared)`%** of total wildfire regime variance—reflecting tight geographic coupling among Himalayan climate, terrain, fuel types, and human settlement—while pure unique fractions were led by **`r names(which.max(vp_pure))`** (`r max(vp_pure)`%), followed by`r paste(sprintf("%s (%.1f%%)", names(sort(vp_pure, decreasing = TRUE))[-1], sort(vp_pure, decreasing = TRUE)[-1]), collapse = ",")`. Along`dbRDA1`, high pre-monsoon peak temperatures (`Temp_PreMon_Max`, strongly co-varying with low elevation, high VPD, and low terrain ruggedness) separated hyper-active and recurrent pre-monsoon regimes (`P1 [HEB]`,`P2 [HRP]`) from cooler, grassland- and OWL-rich high-mountain winter regimes (`P4 [HIW]`), whereas`dbRDA2`contrasted protected-area- and grassland-rich landscapes (`P1 [HEB]`,`P4 [HIW]`) against heavily modified, road-dense, cropland-fragmented Mid-Hill municipalities (`P3 [MNP]`,`P5 [ELP]\`; @fig-dbrda).
+
+**Table 4.** Marginal permutation tests (999 permutations) for the `r n_sel_drivers` forward-selected environmental and anthropogenic drivers in the parsimonious distance-based redundancy analysis (db-RDA; n = `r n_active` fire-active municipalities; parsimonious adjusted R² = `r sprintf("%.3f", r2_step$adj.r.squared)`, global F = `r rda_global_F`, p = 0.001).
+
+```{r}
+dbrda_pub <- s2_margin %>%
+  dplyr::mutate(
+    Var_num = suppressWarnings(as.numeric(Variance)),
+    F_num   = suppressWarnings(as.numeric(F)),
+    P_num   = suppressWarnings(as.numeric(`Pr(>F)`))
+  ) %>%
+  dplyr::transmute(
+    `Forward-selected driver` = Driver,
+    Pillar     = ifelse(is.na(Pillar) | Pillar == "", "—", as.character(Pillar)),
+    df         = Df,
+    Variance   = ifelse(is.na(Var_num), as.character(Variance), sprintf("%.3f", Var_num)),
+    `Pseudo-F` = ifelse(is.na(F_num),   "—", sprintf("%.3f", F_num)),
+    p          = ifelse(is.na(P_num),   "—", sprintf("%.3f", P_num))
+  )
+
+ft_rda <- fmt_tbl(
+  dbrda_pub,
+  font_size     = 9.0,
+  col_widths    = c(1.80, 1.20, 0.55, 0.95, 0.95, 0.95),
+  left_cols     = c(1, 2),
+  keep_together = TRUE
+)
+
+if (inherits(ft_rda, "flextable")) {
+  ft_rda <- flextable::hline(
+    ft_rda, i = nrow(dbrda_pub) - 1, part = "body",
+    border = officer::fp_border(color = "#B0B0B0", width = 0.5)
+  )
+}
+
+ft_rda
+```
+
+
+
+
+```{r}
+#| label: fig-varpart
+#| fig-cap: !expr sprintf("Four-pillar variation partitioning (adjusted R²) of Nepal's wildfire regime variance across forward-selected Climate, Topography, Biophysical, and Socioeconomic drivers (total explained Adj-R² = %.1f%%). Values show unique and shared fractions; negative adjusted fractions are omitted per vegan convention.", vp_total)
+#| out-width: "88%"
+
+knitr::include_graphics(params$fig_varpart)
+```
+
+```{r}
+#| label: fig-dbrda
+#| fig-cap: !expr |
+#|   sprintf("Distance-based redundancy analysis (db-RDA; scaling 2) linking Nepal's %d fire-active municipalities (2001–2025) and five Affinity Propagation pyroregions to the %d forward-selected environmental and anthropogenic drivers (parsimonious Adj-R² = %.1f%%, p = 0.001, 999 permutations). Points represent municipalities, shaded ellipses indicate 68%% dispersion around pyroregion centroids, and arrows denote direction and strength of drivers along dbRDA1 (%.1f%%) and dbRDA2 (%.1f%%). Pyroregions: P1 (HEB), Hyper-Active Extreme-Burn; P2 (HRP), High-Burn Recurrent Pre-Monsoon; P3 (MNP), Moderate Nocturnal Pre-Monsoon; P4 (HIW), High-Intensity Winter/Post-Monsoon; P5 (ELP), Episodic Low-Intensity Pre-Monsoon.", n_active, n_sel_drivers, vp_total, rda_tot_pct[1], rda_tot_pct[2])
+#| out-width: "100%"
+
+
+knitr::include_graphics(params$fig_dbrda)
+```
+
+------------------------------------------------------------------------
+
+# Discussion
+
+*[To be completed later. Suggested thematic subsections aligned with your results:]*
+
+## Pyrogeographic zonation of Nepal across elevation and seasonality
+
+*[Interpret the five pyroregions from Terai/Siwalik P1--P2 to Mid-Hill nocturnal P3, High-Mountain winter P4, and episodic P5; compare with regional Himalayan and global pyroregion studies.]*
+
+## Coupled climatic, biophysical, and anthropogenic controls
+
+*[Discuss why Temp_PreMon_Max absorbs Nepal's elevation--VPD--ruggedness gradient, how Human_Mod_gHM, Road_Density, Cropland_Pct, and Protected_Area_Pct structure dbRDA2, and the role of Nepal-specific socioeconomic processes (out-migration/absenteeism, literacy, livestock grazing).]*
+
+## Management implications for federal local governments
+
+*[Translate the five municipal pyroregions into differentiated fire-management strategies: prescribed early-season burning in P1 parks, fuelbreak/community forestry engagement in P2--P3, high-altitude winter pastoral fire governance in P4, and targeted suppression readiness in P5.]*
+
+## Methodological considerations and limitations
+
+*[Address MODIS 500 m small-fire omission (n = `r n_zero_ba_active` active-fire-only units), 2013 static fuel baseline, bordering-municipality census imputation for 22 protected areas, and collinearity attribution between elevation and pre-monsoon temperature in variation partitioning.]*
+
+------------------------------------------------------------------------
+
+# Conclusions
+
+*[To be completed later: 1--2 concise paragraphs synthesizing the five pyroregions, dominant drivers, and operational value of municipal-scale pyrogeography for wildfire governance in Nepal.]*
+
+------------------------------------------------------------------------
+
+# Abbreviations {.unnumbered}
+
+AP: Affinity Propagation; BA/F: Burned area per unit wildland fuel; CHIRPS: Climate Hazards Group InfraRed Precipitation with Station data; CV: Coefficient of variation; CWD: Climatic water deficit; db-RDA: Distance-based redundancy analysis; ELP: Episodic Low-Intensity Pre-Monsoon; FIRMS: Fire Information for Resource Management System; FRP: Fire radiative power; GEE: Google Earth Engine; gHM: Global Human Modification index; GHSL: Global Human Settlement Layer; HEB: Hyper-Active Extreme-Burn; HIFR: High-intensity fire ratio; HIW: High-Intensity Winter/Post-Monsoon; HRP: High-Burn Recurrent Pre-Monsoon; LST: Land surface temperature; MNP: Moderate Nocturnal Pre-Monsoon; MODIS: Moderate Resolution Imaging Spectroradiometer; NDVI: Normalized Difference Vegetation Index; NDWI: Normalized Difference Water Index; NLCMS: National Land Cover Monitoring System; NSO: National Statistics Office (Nepal); OSM: OpenStreetMap; OWL: Other Wooded Land; PCA: Principal component analysis; SPECTRE: Standardised Global Spatial Data on Terrestrial Species and Ecosystems Threats; TRI: Terrain Ruggedness Index; VIF: Variance inflation factor; VPD: Vapor pressure deficit; WDPA: World Database on Protected Areas; W/F: Active-fire detections per unit wildland fuel.
+
+# Supplementary Information {.unnumbered}
+
+*[List any Supplementary Tables/Figures here once finalized, e.g., Additional file 1: Pairwise Stage 1 correlation matrix, unconstrained AP validation, and CI ≥ 50% sensitivity check.]*
+
+# Acknowledgements {.unnumbered}
+
+*[To be completed.]*
+
+# Authors' contributions {.unnumbered}
+
+*[To be completed using CRediT roles, e.g., DKS conceived the study, processed geospatial and census datasets, performed statistical analyses, and drafted the manuscript. PS contributed to conceptual design, ecological interpretation, and manuscript revision. All authors read and approved the final manuscript.]*
+
+# Funding {.unnumbered}
+
+*[To be completed, or state: This research received no specific external funding.]*
+
+# Availability of data and materials {.unnumbered}
+
+All satellite datasets (MODIS MCD64A1, MODIS FIRMS C6.1, MOD11A2, MOD13A1, MOD16A2GF, MOD09A1, MOD10A1, CHIRPS, TerraClimate, Copernicus GLO-30 DEM, GHSL, VIIRS, gHM, WDPA), ICIMOD NLCMS 30 m land-cover maps, OpenStreetMap vectors, SPECTRE layers, and Nepal National Population and Housing Census 2021 local-level tables are publicly available from their respective repositories. Processed municipal Stage 1 and Stage 2 datasets and reproducible Quarto/R analysis scripts are available from the corresponding author upon reasonable request *[or provide Zenodo/GitHub DOI upon submission]*.
+
+# Declarations {.unnumbered}
+
+**Ethics approval and consent to participate:** Not applicable.
+
+**Consent for publication:** Not applicable.
+
+**Competing interests:** The authors declare that they have no competing interests.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
