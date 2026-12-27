@@ -1,0 +1,930 @@
+---
+title: "Stage 2 Drivers of Nepal's Pyroregions (K = 5): ANOVA, Tukey HSD & Distance-Based RDA"
+subtitle: "Climate, Topography, Biophysical Fuel, OSM Access, Census 2021 & SPECTRE Livestock (2001–2025)"
+author: "Pratistha Shrestha & Dipesh Kumar Sharma"
+date: today
+params:
+  # --- STAGE 1 & CORE LOCAL LAYERS ---
+  stage1_k5_csv:    "D:/P_laptop_predictors/Fire/Output/Stage1_AP_Pyroregions/Nepal_Pyroregions_Stage1_K5.csv"
+  gee_master_csv:   "D:/P_laptop_predictors/Fire/Output/Stage2_Predictors/Nepal_Stage2_All_GEE_Predictors_2001_2025.csv"
+  nlcms_2013_tif:   "D:/P_laptop_predictors/Fire/ICIMOD_landcover/nlcms_2013/data/lc2013.tif"
+  local_shp:        "D:/P_laptop_predictors/Fire/Local_Unit/local_unit.shp"
+
+  # --- STAGE 2 PREDICTORS FOLDER (OSM, CENSUS 2021 EXCEL, CROSSWALK & SPECTRE CACHE) ---
+  pred_dir:         "D:/P_laptop_predictors/Fire/Output/Stage2_Predictors"
+  crosswalk_csv:    "D:/P_laptop_predictors/Fire/Output/Stage2_Predictors/Nepal_Census2021_Crosswalk_and_Absentees_753.csv"
+  roads_shp:        "D:/P_laptop_predictors/Fire/Output/Stage2_Predictors/nepal-261225-free.shp/gis_osm_roads_free_1.shp"
+  rivers_shp:       "D:/P_laptop_predictors/Fire/Output/Stage2_Predictors/nepal-261225-free.shp/gis_osm_waterways_free_1.shp"
+  spectre_dir:      "D:/P_laptop_predictors/Fire/Output/Stage2_Predictors/SPECTRE_Nepal"
+
+  # --- OUTPUT & MODEL SETTINGS ---
+  out_dir:          "D:/P_laptop_predictors/Fire/Output/Stage2_Drivers_K5"
+  use_spectre:      true   # Downloads & caches Livestock Wet Biomass via gecko::spectre.area()
+  cor_cutoff:       0.70   # Pairwise |r| screen before db-RDA
+  vif_cutoff:       5.0    # Max VIF inside db-RDA
+  n_perm:           999    # Permutations for vegan::anova.cca()
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: true
+    embed-resources: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+
+## 1. Setup, Palette & Core Spatial Geometry (775 Units)
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(sf)
+library(terra)
+library(exactextractr)
+library(vegan)
+library(multcompView)
+library(ggrepel)
+library(kableExtra)
+
+dir.create(params$out_dir,     recursive = TRUE, showWarnings = FALSE)
+dir.create(params$spectre_dir, recursive = TRUE, showWarnings = FALSE)
+set.seed(42)
+
+code_levels <- c("HEB", "HRP", "MNP", "HIW", "ELP")
+name_map <- c(
+  HEB = "P1 (HEB): Hyper-Active Extreme-Burn",
+  HRP = "P2 (HRP): High-Burn Recurrent Pre-Monsoon",
+  MNP = "P3 (MNP): Moderate Nocturnal Pre-Monsoon",
+  HIW = "P4 (HIW): High-Intensity Winter/Post-Monsoon",
+  ELP = "P5 (ELP): Episodic Low-Intensity Pre-Monsoon"
+)
+pal_code <- c(
+  HEB = "#B2182B",
+  HRP = "#EF6548",
+  MNP = "#FDB863",
+  HIW = "#2166AC",
+  ELP = "#66C2A5"
+)
+
+# 1. Stage 1 K = 5 clustered table (775 rows; contains NLCMS Forest/Grassland/OWL/Cropland/Builtup %)
+s1_all <- read_csv(params$stage1_k5_csv, show_col_types = FALSE) %>%
+  mutate(
+    Pyro_Code = recode(
+      Pyro_Code,
+      "HTC" = "HEB", "CLS" = "HRP", "MPM" = "MNP", "HWH" = "HIW", "EPH" = "ELP"
+    ),
+    Pyro_Code = factor(Pyro_Code, levels = code_levels)
+  )
+
+# 2. Dissolve shapefile from 777 polygons -> 775 unique Unit_IDs
+nepal_775_wgs <- st_read(params$local_shp, quiet = TRUE) %>%
+  mutate(Unit_ID = paste(DISTRICT, GaPa_NaPa, sep = "_")) %>%
+  st_make_valid() %>%
+  group_by(Unit_ID) %>%
+  summarise(.groups = "drop") %>%
+  st_transform(4326)
+
+nepal_775_utm <- st_transform(nepal_775_wgs, 32645) %>%
+  mutate(Poly_Area_km2 = as.numeric(st_area(geometry)) / 1e6)
+
+# Centroids: Longitude captures Nepal's East–West monsoon aridity gradient
+cent <- st_coordinates(st_point_on_surface(nepal_775_wgs))
+geo_df <- tibble(
+  Unit_ID   = nepal_775_wgs$Unit_ID,
+  Longitude = cent[, 1],
+  Latitude  = cent[, 2]
+)
+```
+#2. Assemble All Predictor Pillars (GEE, NLCMS, OSM Roads/Rivers, Census 2021 & SPECTRE Livestock)####
+
+```{r}
+# ==============================================================================
+# A. GEE MASTER PREDICTORS: EXACT AREA-WEIGHTED COLLAPSE (777 -> 775 Unit_IDs)
+# ==============================================================================
+gee_775 <- read_csv(params$gee_master_csv, show_col_types = FALSE) %>%
+  mutate(Unit_ID = paste(trimws(DISTRICT), trimws(GaPa_NaPa), sep = "_")) %>%
+  dplyr::select(-any_of(c("system:index", ".geo", "STATE_CODE"))) %>%
+  group_by(Unit_ID) %>%
+  summarise(
+    across(
+      where(is.numeric) & !matches("^Poly_Area_km2$"),
+      ~ weighted.mean(.x, w = Poly_Area_km2, na.rm = TRUE)
+    ),
+    GEE_Area_km2 = sum(Poly_Area_km2, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    DryPrecip_Share       = Precip_PreMon / pmax(Precip_Annual, 1e-6),
+    # Stabilized 2000–2020 % population change (capped floor avoids 0/0 in parks)
+    Pop_Change_00_20_Pct  = 100 * (Pop_Density_2020 - Pop_Density_2000) / pmax(Pop_Density_2000, 1)
+  )
+
+cat(sprintf("GEE predictors collapsed cleanly: %d unique Unit_IDs, %d columns.\n",
+            nrow(gee_775), ncol(gee_775) - 1))
+
+# ==============================================================================
+# B. EXTRA 30 m NLCMS 2013 BIOPHYSICAL METRICS (Bare/Snow % & Fuel–Cropland Edge)
+# ==============================================================================
+nlcms_extra <- tibble(Unit_ID = nepal_775_wgs$Unit_ID)
+if (nzchar(params$nlcms_2013_tif) && file.exists(params$nlcms_2013_tif)) {
+  r_lc     <- rast(params$nlcms_2013_tif)
+  nepal_lc <- st_transform(nepal_775_wgs, crs(r_lc))
+
+  bare_snow_pct <- exact_extract(ifel(r_lc %in% c(2L, 3L, 8L, 9L), 1, 0),
+                                 nepal_lc, fun = "mean", progress = FALSE) * 100
+
+  rook_w    <- matrix(c(0, 1, 0, 1, 0, 1, 0, 1, 0), nrow = 3, ncol = 3)
+  crop_nbrs <- focal(ifel(r_lc == 7L, 1, 0), w = rook_w, fun = "sum", na.rm = TRUE)
+  edge_m    <- ifel(r_lc %in% c(4L, 10L, 11L), crop_nbrs * 29.0, 0)
+  edge_sum  <- exact_extract(edge_m, nepal_lc, fun = "sum", progress = FALSE)
+
+  nlcms_extra <- tibble(
+    Unit_ID            = nepal_lc$Unit_ID,
+    Bare_Snow_Pct      = replace_na(bare_snow_pct, 0),
+    Fuel_Crop_Edge_mha = replace_na(edge_sum / (nepal_775_utm$Poly_Area_km2 * 100), 0)
+  )
+  rm(r_lc, crop_nbrs, edge_m); invisible(gc())
+}
+
+# ==============================================================================
+# C. OSM ROAD DENSITY & RIVER DENSITY (from nepal-261225-free.shp)
+#    Filters to motorable roads (excludes footpaths/steps) for fast, clean access metric
+# ==============================================================================
+calc_line_density <- function(shp_path, poly_utm, out_col, fclass_keep = NULL) {
+  if (!nzchar(shp_path) || !file.exists(shp_path)) {
+    return(tibble(Unit_ID = poly_utm$Unit_ID))
+  }
+  lines_sf <- st_read(shp_path, quiet = TRUE)
+  if (!is.null(fclass_keep) && "fclass" %in% names(lines_sf)) {
+    lines_sf <- lines_sf %>% filter(fclass %in% fclass_keep)
+  }
+  lines_utm <- lines_sf %>%
+    st_make_valid() %>%
+    st_transform(32645) %>%
+    dplyr::select(geometry)
+
+  inter <- st_intersection(poly_utm %>% dplyr::select(Unit_ID, Poly_Area_km2), lines_utm) %>%
+    mutate(len_km = as.numeric(st_length(geometry)) / 1000) %>%
+    st_drop_geometry() %>%
+    group_by(Unit_ID) %>%
+    summarise(Total_km = sum(len_km, na.rm = TRUE), .groups = "drop")
+
+  poly_utm %>%
+    st_drop_geometry() %>%
+    dplyr::select(Unit_ID, Poly_Area_km2) %>%
+    left_join(inter, by = "Unit_ID") %>%
+    transmute(Unit_ID, !!out_col := replace_na(Total_km, 0) / Poly_Area_km2)
+}
+
+motorable_classes <- c(
+  "motorway", "motorway_link", "trunk", "trunk_link",
+  "primary", "primary_link", "secondary", "secondary_link",
+  "tertiary", "tertiary_link", "unclassified", "residential",
+  "living_street", "service", "track", "track_grade1", "track_grade2",
+  "track_grade3", "track_grade4", "track_grade5"
+)
+
+roads_df  <- calc_line_density(params$roads_shp,  nepal_775_utm, "Road_Density",  fclass_keep = motorable_classes)
+rivers_df <- calc_line_density(params$rivers_shp, nepal_775_utm, "River_Density", fclass_keep = c("river", "stream", "canal"))
+cat("Computed OSM Road_Density and River_Density (km/km^2).\n")
+
+# ==============================================================================
+# D. NEPAL CENSUS 2021 EXCEL EXTRACTION (Absentee, Fuelwood, Literacy, Agriculture)
+#    Complete self-contained block (D0–D5) ready for full Quarto rendering
+# ==============================================================================
+norm_nso <- function(x) {
+  x %>%
+    as.character() %>%
+    str_to_lower() %>%
+    str_trim() %>%
+    str_remove_all("\\b(gaunpalika|rural municipality|municipality|nagarpalika|sub-metropolitan city|sub-metropolitian city|metropolitan city|metropolitian city|upamahanagarpalika|mahanagarpalika|sub metropolitan city)\\b") %>%
+    str_replace_all("[^a-z0-9]", "")
+}
+
+dist_map_nso <- c(
+  dhanusa                       = "DHANUSHA",
+  kavrepalanchok                = "KABHREPALANCHOK",
+  makwanpur                     = "MAKAWANPUR",
+  nawalparasibardaghatsustaeast = "NAWALPARASI_E",
+  nawalparasibardaghatsustawest = "NAWALPARASI_W",
+  nawalparasieast               = "NAWALPARASI_E",
+  nawalparasiwest               = "NAWALPARASI_W",
+  rukumeast                     = "RUKUM_E",
+  rukumwest                     = "RUKUM_W"
+)
+
+find_xlsx <- function(dir_path, pat) {
+  fs <- list.files(dir_path, pattern = pat, full.names = TRUE,
+                   ignore.case = TRUE, recursive = TRUE)
+  fs[!startsWith(basename(fs), "~$")]
+}
+
+# D0. Load or auto-build the verified 753-to-753 Census-to-Shapefile crosswalk
+if (file.exists(params$crosswalk_csv)) {
+  cw_753 <- read_csv(params$crosswalk_csv, show_col_types = FALSE)
+} else {
+  abs_files <- find_xlsx(params$pred_dir, "Absentee.*\\.xlsx?$")
+  stopifnot("No Absentee Excel files found in pred_dir!" = length(abs_files) > 0)
+
+  u753 <- read_csv(params$gee_master_csv, show_col_types = FALSE) %>%
+    mutate(Unit_ID = paste(trimws(DISTRICT), trimws(GaPa_NaPa), sep = "_")) %>%
+    distinct(Unit_ID, .keep_all = TRUE) %>%
+    filter(Type_GN %in% c("Gaunpalika", "Nagarpalika", "Upamahanagarpalika", "Mahanagarpalika")) %>%
+    transmute(Shp_Dist = trimws(DISTRICT), GaPa_NaPa = trimws(GaPa_NaPa),
+              Unit_ID, Area_Norm = norm_nso(GaPa_NaPa))
+
+  shp_lu_tmp <- setNames(unique(u753$Shp_Dist), norm_nso(unique(u753$Shp_Dist)))
+  map_dist_tmp <- function(d) {
+    k <- norm_nso(d)
+    coalesce(unname(dist_map_nso[k]), unname(shp_lu_tmp[k]), str_to_upper(as.character(d)))
+  }
+
+  abs_raw <- map_dfr(abs_files, function(fp) {
+    raw <- suppressMessages(read_excel(fp, sheet = 1, col_names = FALSE))
+    curr_dist <- NA_character_; out <- list()
+    for (i in seq_len(nrow(raw))) {
+      d <- suppressWarnings(as.integer(as.numeric(raw[[2]][i])))
+      g <- suppressWarnings(as.integer(as.numeric(raw[[3]][i])))
+      w <- tolower(trimws(as.character(raw[[5]][i])))
+      a <- trimws(as.character(raw[[4]][i]))
+      if (!is.na(d) && d > 0 && !is.na(g) && g == 0 && w == "total") curr_dist <- a
+      if (!is.na(d) && d > 0 && !is.na(g) && g > 0 && w == "total" && !is.na(curr_dist)) {
+        out[[length(out) + 1]] <- tibble(
+          Shp_Dist            = map_dist_tmp(curr_dist),
+          Census_Area         = a,
+          Area_Norm           = norm_nso(a),
+          Abs_Internal_HH_Pct = suppressWarnings(as.numeric(raw[[18]][i])),
+          Abs_Abroad_HH_Pct   = suppressWarnings(as.numeric(raw[[22]][i]))
+        )
+      }
+    }
+    bind_rows(out)
+  }) %>%
+    mutate(Abs_Total_HH_Pct = Abs_Internal_HH_Pct + Abs_Abroad_HH_Pct)
+
+  # Official post-2017 local-unit renamings (Shp_Dist|Area_Norm -> Shapefile GaPa_NaPa)
+  ovr <- c(
+    "BAJHANG|saipal"                      = "Kanda",
+    "BAJURA|jagannath"                    = "Pandav Gupha",
+    "BAJURA|swamikartikkhapar"            = "Swami Kartik",
+    "BAJURA|khaptadchhededaha"            = "Chhededaha",
+    "KANCHANPUR|dodharachandani"          = "Mahakali",
+    "MANANG|narpabhumi"                   = "Narphu",
+    "MANANG|manangngisyang"               = "Neshyang",
+    "MANANG|nason"                        = "Nashong",
+    "MUSTANG|loghekardamodarkunda"        = "Dalome",
+    "MUSTANG|gharpajhong"                 = "Gharapjhong",
+    "MUSTANG|varagungmuktichhetra"        = "Barhagaun Muktikhsetra",
+    "RASUWA|aamachhodingmo"               = "Parbati Kunda",
+    "ROLPA|pariwartan"                    = "Duikholi",
+    "ROLPA|gangadev"                      = "Sukidaha",
+    "ROLPA|sunilsmriti"                   = "Suwarnabati",
+    "ROLPA|runtigadhi"                    = "Runtigadi",
+    "SALYAN|siddhakumakh"                 = "Dhorchaur",
+    "SALYAN|kumakh"                       = "Kumakhmalika",
+    "SAPTARI|rajgadh"                     = "Belhi Chapena",
+    "SAPTARI|mahadewa"                    = "Mahadeva",
+    "UDAYAPUR|limchunbung"                = "Sunkoshi",
+    "SOLUKHUMBU|mapyadudhkoshi"           = "Dudhkoshi",
+    "JAJARKOT|nalgad"                     = "Tribeni Nalagad",
+    "JAJARKOT|bherimalika"                = "Bheri",
+    "KHOTANG|diktelrupakotmajhuwagadhi"   = "Rupakot Majhuwagadhi",
+    "KHOTANG|diprungchuichumma"           = "Diprung",
+    "GORKHA|barpaksulikot"                = "Sulikot",
+    "GORKHA|bhimsenthapa"                 = "Bhimsen",
+    "KASKI|pokhara"                       = "Pokhara Lekhnath",
+    "SUNSARI|barahachhetra"               = "Barah",
+    "DOTI|bogatanphudsil"                 = "Bogtan",
+    "GULMI|ruruchhetra"                   = "Ruru",
+    "KALIKOT|shuvakalika"                 = "Kalika",
+    "NUWAKOT|myagang"                     = "Meghang",
+    "NAWALPARASI_E|baudikali"             = "Bungdikali",
+    "DHANUSHA|janakpurdham"               = "Janakpur"
+  )
+
+  abs_raw$Unit_ID <- NA_character_
+  for (i in seq_len(nrow(abs_raw))) {
+    key   <- paste0(abs_raw$Shp_Dist[i], "|", abs_raw$Area_Norm[i])
+    sub_u <- u753[u753$Shp_Dist == abs_raw$Shp_Dist[i], ]
+    if (key %in% names(ovr)) {
+      hit <- sub_u$Unit_ID[sub_u$GaPa_NaPa == ovr[[key]]]
+      if (length(hit) == 1) abs_raw$Unit_ID[i] <- hit
+    } else {
+      hit <- sub_u$Unit_ID[sub_u$Area_Norm == abs_raw$Area_Norm[i]]
+      if (length(hit) == 1) abs_raw$Unit_ID[i] <- hit
+    }
+  }
+  used <- na.omit(abs_raw$Unit_ID)
+  for (i in which(is.na(abs_raw$Unit_ID))) {
+    rem <- u753[u753$Shp_Dist == abs_raw$Shp_Dist[i] & !(u753$Unit_ID %in% used), ]
+    if (nrow(rem) > 0) {
+      best <- which.min(adist(abs_raw$Area_Norm[i], rem$Area_Norm))
+      abs_raw$Unit_ID[i] <- rem$Unit_ID[best]
+      used <- c(used, rem$Unit_ID[best])
+    }
+  }
+
+  cw_753 <- abs_raw
+  write_csv(cw_753, params$crosswalk_csv)
+  cat(sprintf("Built & saved Census crosswalk automatically: %d / 753 matched.\n",
+              sum(!is.na(cw_753$Unit_ID))))
+}
+
+# Shared district lookup & table parsers
+shp_dist_lu <- setNames(unique(cw_753$Shp_Dist), norm_nso(unique(cw_753$Shp_Dist)))
+map_nso_dist <- function(d) {
+  k <- norm_nso(d)
+  coalesce(unname(dist_map_nso[k]), unname(shp_dist_lu[k]), str_to_upper(as.character(d)))
+}
+
+# Parser 1: NSO 2-column local tables (Code, Area -> e.g., Hhld07 CookingFuel)
+parse_nso_local_table <- function(files, value_fn) {
+  map_dfr(files, function(fp) {
+    raw <- suppressMessages(read_excel(fp, sheet = 1, col_names = FALSE))
+    curr_dist <- NA_character_
+    prov_seen <- FALSE
+    out <- list()
+    for (i in seq_len(nrow(raw))) {
+      c0 <- suppressWarnings(as.integer(as.numeric(raw[[1]][i])))
+      c1 <- as.character(raw[[2]][i])
+      if (is.na(c0) || is.na(c1) || !nzchar(trimws(c1))) next
+      if (c0 == 0L) {
+        if (!prov_seen) prov_seen <- TRUE else curr_dist <- trimws(c1)
+      } else if (c0 > 0L && !is.na(curr_dist)) {
+        out[[length(out) + 1]] <- bind_cols(
+          tibble(Shp_Dist = map_nso_dist(curr_dist), Area_Norm = norm_nso(c1)),
+          value_fn(raw, i)
+        )
+      }
+    }
+    bind_rows(out)
+  }) %>%
+    left_join(cw_753 %>% dplyr::select(Shp_Dist, Area_Norm, Unit_ID), by = c("Shp_Dist", "Area_Norm")) %>%
+    filter(!is.na(Unit_ID)) %>%
+    group_by(Unit_ID) %>%
+    summarise(across(where(is.numeric), ~ mean(.x, na.rm = TRUE)), .groups = "drop")
+}
+
+# Parser 2: NSO 5-column Ward tables (Prov, Dist, Gapa, Area, Ward == "Total")
+parse_nso_ward_table <- function(files, val_col, out_name) {
+  map_dfr(files, function(fp) {
+    raw <- suppressMessages(read_excel(fp, sheet = 1, col_names = FALSE))
+    curr_dist <- NA_character_
+    out <- list()
+    for (i in seq_len(nrow(raw))) {
+      d <- suppressWarnings(as.integer(as.numeric(raw[[2]][i])))
+      g <- suppressWarnings(as.integer(as.numeric(raw[[3]][i])))
+      w <- tolower(trimws(as.character(raw[[5]][i])))
+      a <- trimws(as.character(raw[[4]][i]))
+      if (!is.na(d) && d > 0 && !is.na(g) && g == 0 && w == "total") curr_dist <- a
+      if (!is.na(d) && d > 0 && !is.na(g) && g > 0 && w == "total" && !is.na(curr_dist)) {
+        out[[length(out) + 1]] <- tibble(
+          Shp_Dist    = map_nso_dist(curr_dist),
+          Area_Norm   = norm_nso(a),
+          !!out_name := suppressWarnings(as.numeric(raw[[val_col]][i]))
+        )
+      }
+    }
+    bind_rows(out)
+  }) %>%
+    left_join(cw_753 %>% dplyr::select(Shp_Dist, Area_Norm, Unit_ID), by = c("Shp_Dist", "Area_Norm")) %>%
+    filter(!is.na(Unit_ID)) %>%
+    group_by(Unit_ID) %>%
+    summarise(across(where(is.numeric), ~ mean(.x, na.rm = TRUE)), .groups = "drop")
+}
+
+# D1. ABSENTEES (753 / 753 from cw_753)
+census_abs <- cw_753 %>%
+  dplyr::select(Unit_ID, Abs_Internal_HH_Pct, Abs_Abroad_HH_Pct, Abs_Total_HH_Pct)
+
+# D2. COOKING FUEL (Fuelwood_HH_Pct -> all 7 provinces)
+fuel_files <- find_xlsx(params$pred_dir, "CookingFuel.*\\.xlsx?$")
+census_fuel <- parse_nso_local_table(fuel_files, function(raw, i) {
+  tot  <- suppressWarnings(as.numeric(raw[[3]][i]))
+  wood <- suppressWarnings(as.numeric(raw[[4]][i]))
+  tibble(Fuelwood_HH_Pct = ifelse(!is.na(tot) & tot > 0, 100 * wood / tot, NA_real_))
+})
+cat(sprintf("Census CookingFuel parsed: %d / 753 (%d files) | Range: %.1f%% – %.1f%%\n",
+            nrow(census_fuel), length(fuel_files),
+            min(census_fuel$Fuelwood_HH_Pct, na.rm = TRUE),
+            max(census_fuel$Fuelwood_HH_Pct, na.rm = TRUE)))
+
+# D3. ADULT LITERACY RATE (15+) -> Column 12 across all 7 provinces
+lit_files  <- find_xlsx(params$pred_dir, "Adultliteracy15plus_Ward.*\\.xlsx?$")
+census_lit <- parse_nso_ward_table(lit_files, val_col = 12, out_name = "Literacy_Rate")
+cat(sprintf("Census Adult Literacy (15+) parsed: %d / 753 (%d files) | Range: %.1f%% – %.1f%%\n",
+            nrow(census_lit), length(lit_files),
+            min(census_lit$Literacy_Rate, na.rm = TRUE),
+            max(census_lit$Literacy_Rate, na.rm = TRUE)))
+
+# D4. AGRICULTURE EMPLOYMENT % -> Column 15 across all 7 provinces
+agri_files  <- find_xlsx(params$pred_dir, "EmpAgriAndNonAgriculture_Ward.*\\.xlsx?$")
+census_agri <- parse_nso_ward_table(agri_files, val_col = 15, out_name = "Agri_Pct")
+cat(sprintf("Census Agriculture Employment parsed: %d / 753 (%d files) | Range: %.1f%% – %.1f%%\n",
+            nrow(census_agri), length(agri_files),
+            min(census_agri$Agri_Pct, na.rm = TRUE),
+            max(census_agri$Agri_Pct, na.rm = TRUE)))
+
+# D5. Merge onto all 775 units & impute 22 uninhabited PA polygons from bordering municipalities
+census_775 <- nepal_775_wgs %>%
+  st_drop_geometry() %>%
+  left_join(census_abs,  by = "Unit_ID") %>%
+  left_join(census_fuel, by = "Unit_ID") %>%
+  left_join(census_lit,  by = "Unit_ID") %>%
+  left_join(census_agri, by = "Unit_ID") %>%
+  mutate(Census_Imputed_PA = !(Unit_ID %in% cw_753$Unit_ID))
+
+census_num_cols <- setdiff(names(census_775), c("Unit_ID", "Census_Imputed_PA"))
+adj_list <- st_touches(nepal_775_wgs)
+for (v in census_num_cols) {
+  vals   <- census_775[[v]]
+  na_idx <- which(is.na(vals))
+  for (idx in na_idx) {
+    nbr_vals <- vals[adj_list[[idx]]]
+    if (any(!is.na(nbr_vals))) vals[idx] <- mean(nbr_vals, na.rm = TRUE)
+  }
+  census_775[[v]] <- vals
+}
+
+cat(sprintf("census_775 ready: %d rows | NAs remaining: %d | Columns: %s\n",
+            nrow(census_775),
+            sum(is.na(census_775[census_num_cols])),
+            paste(census_num_cols, collapse = ", ")))
+
+
+
+
+# ==============================================================================
+# E. SPECTRE LIVESTOCK WET BIOMASS (Layer #13, ~1 km via gecko::spectre.area())
+# ==============================================================================
+livestock_df <- tibble(Unit_ID = nepal_775_wgs$Unit_ID)
+
+if (isTRUE(params$use_spectre)) {
+  livestock_cache <- file.path(params$spectre_dir, "SPECTRE_Nepal_Livestock_Biomass.tif")
+  r_live <- NULL
+
+  if (file.exists(livestock_cache)) {
+    r_live <- rast(livestock_cache)
+    cat("Loaded cached SPECTRE Livestock Biomass raster.\n")
+  } else if (requireNamespace("gecko", quietly = TRUE)) {
+    bb     <- sf::st_bbox(nepal_775_wgs)
+    bb_pad <- c(xmin = unname(bb["xmin"]) - 0.1, xmax = unname(bb["xmax"]) + 0.1,
+                ymin = unname(bb["ymin"]) - 0.1, ymax = unname(bb["ymax"]) + 0.1)
+
+    fn_args <- names(formals(gecko::spectre.area))
+    call_args <- list(index = 13L)
+    if (all(c("xmin", "xmax", "ymin", "ymax") %in% fn_args)) {
+      call_args <- c(call_args, as.list(bb_pad))
+    } else if ("extent" %in% fn_args) {
+      call_args$extent <- terra::ext(bb_pad["xmin"], bb_pad["xmax"], bb_pad["ymin"], bb_pad["ymax"])
+    } else if ("ext" %in% fn_args) {
+      call_args$ext <- terra::ext(bb_pad["xmin"], bb_pad["xmax"], bb_pad["ymin"], bb_pad["ymax"])
+    }
+
+    r_live <- tryCatch({
+      res   <- do.call(gecko::spectre.area, call_args)
+      r_out <- if (inherits(res, "SpatRaster")) res else rast(res)
+      writeRaster(r_out, livestock_cache, overwrite = TRUE)
+      cat("Downloaded & cached SPECTRE layer #13 (Livestock Wet Biomass).\n")
+      r_out
+    }, error = function(e) {
+      warning("SPECTRE download failed: ", conditionMessage(e),
+              "\nCheck args(gecko::spectre.area) or save the Livestock GeoTIFF manually to: ",
+              livestock_cache)
+      NULL
+    })
+  } else {
+    warning("Package 'gecko' not installed. Run install.packages('gecko').")
+  }
+
+  if (!is.null(r_live)) {
+    live_vals <- exact_extract(r_live[[1]], st_transform(nepal_775_wgs, crs(r_live)),
+                               fun = "mean", progress = FALSE)
+    livestock_df <- tibble(Unit_ID = nepal_775_wgs$Unit_ID, Livestock_Biomass = live_vals)
+    cat(sprintf("Extracted Livestock_Biomass: median = %.2f, max = %.2f\n",
+                median(live_vals, na.rm = TRUE), max(live_vals, na.rm = TRUE)))
+  }
+}
+
+
+# ==============================================================================
+# F. MASTER STAGE 2 MERGE (775 TOTAL -> 620 ACTIVE UNITS) & PILLAR REGISTRY
+# ==============================================================================
+pillar_registry <- c(
+  # Climate & Fire Weather
+  Temp_Annual_Avg      = "Climate",
+  Temp_PreMon_Max      = "Climate",
+  Precip_Annual        = "Climate",
+  Precip_PreMon        = "Climate",
+  Precip_PostWin       = "Climate",
+  DryPrecip_Share      = "Climate",
+  Precip_PreMon_CV     = "Climate",
+  ET_PreMon            = "Climate",
+  PreMon_VPD_kPa       = "Climate",
+  PreMon_CWD_mm        = "Climate",
+  PreMon_Wind_ms       = "Climate",
+  PreMon_SoilMoist_mm  = "Climate",
+  Gao_NDWI_PreMon      = "Climate",
+  Snow_PostWin_Pct     = "Climate",
+  # Topography & Geography
+  Elevation_Mean       = "Topography",
+  Slope_Mean           = "Topography",
+  South_Aspect_Pct     = "Topography",
+  TRI_30m              = "Topography",
+  Longitude            = "Topography",
+  Latitude             = "Topography",
+  River_Density        = "Topography",
+  # Biophysical & Fuel Structure
+  NDVI_PreMon          = "Biophysical",
+  Forest_Pct           = "Biophysical",
+  Grassland_Pct        = "Biophysical",
+  OWL_Pct              = "Biophysical",
+  Cropland_Pct         = "Biophysical",
+  Builtup_Pct          = "Biophysical",
+  Bare_Snow_Pct        = "Biophysical",
+  Fuel_Crop_Edge_mha   = "Biophysical",
+  Protected_Area_Pct   = "Biophysical",
+  # Socioeconomic & Anthropogenic
+  Road_Density         = "Socioeconomic",
+  Pop_Density_2020     = "Socioeconomic",
+  Pop_Change_00_20_Pct = "Socioeconomic",
+  Nightlights_VIIRS    = "Socioeconomic",
+  Human_Mod_gHM        = "Socioeconomic",
+  Abs_Abroad_HH_Pct    = "Socioeconomic",
+  Abs_Total_HH_Pct     = "Socioeconomic",
+  Fuelwood_HH_Pct      = "Socioeconomic",
+  Literacy_Rate        = "Socioeconomic",
+  Agri_Pct             = "Socioeconomic",
+  Livestock_Biomass    = "Socioeconomic"
+)
+
+master_env <- nepal_775_wgs %>%
+  st_drop_geometry() %>%
+  left_join(geo_df,       by = "Unit_ID") %>%
+  left_join(gee_775,      by = "Unit_ID") %>%
+  left_join(nlcms_extra,  by = "Unit_ID") %>%
+  left_join(roads_df,     by = "Unit_ID") %>%
+  left_join(rivers_df,    by = "Unit_ID") %>%
+  left_join(census_775,   by = "Unit_ID") %>%
+  left_join(livestock_df, by = "Unit_ID")
+
+stage2_full <- s1_all %>%
+  left_join(master_env, by = "Unit_ID")
+
+stage2_active <- stage2_full %>%
+  filter(Pyro_Eligibility == "Active_For_Clustering", !is.na(Pyro_Code)) %>%
+  mutate(
+    log_W_F     = log1p(W_F),
+    log_BA_F    = log1p(BA_F),
+    log_FRP_P95 = log1p(FRP_P95)
+  )
+
+avail_vars <- intersect(names(pillar_registry), names(stage2_active))
+avail_vars <- avail_vars[map_lgl(avail_vars, function(v) {
+  x <- stage2_active[[v]]
+  mean(is.na(x)) < 0.05 && sd(x, na.rm = TRUE) > 0
+})]
+
+cat(sprintf("\nStage 2 Master Ready: n = %d active units | %d complete predictors across %d pillars.\n",
+            nrow(stage2_active), length(avail_vars), n_distinct(pillar_registry[avail_vars])))
+print(table(pillar_registry[avail_vars]))
+
+write_csv(stage2_full,   file.path(params$out_dir, "Nepal_Stage2_Master_775_K5.csv"))
+write_csv(stage2_active, file.path(params$out_dir, "Nepal_Stage2_Active_620_K5.csv"))
+
+```
+
+
+#3. One-Way ANOVA, Tukey HSD & Robustness Checks Across K = 5 Pyroregions####
+
+```{r}
+run_univariate <- function(var_name, df_in) {
+  d <- df_in %>%
+    dplyr::select(Pyro_Code, val = all_of(var_name)) %>%
+    filter(!is.na(val))
+
+  aov_fit <- aov(val ~ Pyro_Code, data = d)
+  aov_sum <- summary(aov_fit)[[1]]
+  f_stat  <- aov_sum["Pyro_Code", "F value"]
+  p_aov   <- aov_sum["Pyro_Code", "Pr(>F)"]
+  eta2    <- aov_sum["Pyro_Code", "Sum Sq"] / sum(aov_sum[, "Sum Sq"], na.rm = TRUE)
+  p_welch <- oneway.test(val ~ Pyro_Code, data = d, var.equal = FALSE)$p.value
+  p_kw    <- kruskal.test(val ~ Pyro_Code, data = d)$p.value
+
+  cld_vec <- multcompLetters4(aov_fit, TukeyHSD(aov_fit))$Pyro_Code$Letters
+
+  grp_stats <- d %>%
+    group_by(Pyro_Code) %>%
+    summarise(Mean = mean(val, na.rm = TRUE), SD = sd(val, na.rm = TRUE), .groups = "drop") %>%
+    mutate(
+      CLD   = unname(cld_vec[as.character(Pyro_Code)]),
+      Label = sprintf("%.2f ± %.2f (%s)", Mean, SD, CLD)
+    )
+
+  wide_row <- grp_stats %>%
+    dplyr::select(Pyro_Code, Label) %>%
+    pivot_wider(names_from = Pyro_Code, values_from = Label) %>%
+    mutate(
+      Pillar   = unname(pillar_registry[var_name]),
+      Variable = var_name,
+      F_stat   = round(f_stat, 2),
+      Eta2     = round(eta2, 3),
+      p_ANOVA  = ifelse(p_aov   < 0.001, "<0.001", sprintf("%.3f", p_aov)),
+      p_Welch  = ifelse(p_welch < 0.001, "<0.001", sprintf("%.3f", p_welch)),
+      p_KW     = ifelse(p_kw    < 0.001, "<0.001", sprintf("%.3f", p_kw))
+    ) %>%
+    dplyr::select(Pillar, Variable, all_of(code_levels), F_stat, Eta2, p_ANOVA, p_Welch, p_KW)
+
+  list(
+    summary_row = wide_row,
+    cld_df      = grp_stats %>% mutate(Variable = var_name, Pillar = unname(pillar_registry[var_name]))
+  )
+}
+
+uni_res   <- map(avail_vars, ~ run_univariate(.x, stage2_active))
+anova_tbl <- map_dfr(uni_res, "summary_row") %>% arrange(Pillar, desc(Eta2))
+cld_all   <- map_dfr(uni_res, "cld_df")
+
+write_csv(anova_tbl, file.path(params$out_dir, "Stage2_ANOVA_Tukey_Summary_K5.csv"))
+
+knitr::kable(
+  anova_tbl,
+  caption = "One-way ANOVA, Tukey HSD compact letters (a–e), effect size (η²), Welch ANOVA, and Kruskal–Wallis tests across Nepal's 5 pyroregions."
+) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+
+# Top 12 drivers by Eta^2 (3 per pillar where available, or overall top 12)
+top_vars <- anova_tbl %>% slice_max(Eta2, n = min(12, nrow(anova_tbl))) %>% pull(Variable)
+
+plot_long <- stage2_active %>%
+  dplyr::select(Pyro_Code, all_of(top_vars)) %>%
+  pivot_longer(-Pyro_Code, names_to = "Variable", values_to = "Value") %>%
+  mutate(Variable = factor(Variable, levels = top_vars))
+
+y_pos_df <- plot_long %>%
+  group_by(Variable) %>%
+  summarise(
+    y_max = max(Value, na.rm = TRUE),
+    y_min = min(Value, na.rm = TRUE),
+    y_cld = y_max + 0.09 * (y_max - y_min),
+    .groups = "drop"
+  )
+
+cld_plot <- cld_all %>%
+  filter(Variable %in% top_vars) %>%
+  mutate(Variable = factor(Variable, levels = top_vars)) %>%
+  left_join(y_pos_df, by = "Variable")
+
+p_box <- ggplot(plot_long, aes(x = Pyro_Code, y = Value, fill = Pyro_Code)) +
+  geom_boxplot(alpha = 0.82, outlier.size = 0.8, outlier.alpha = 0.45, linewidth = 0.4) +
+  geom_text(
+    data = cld_plot, aes(x = Pyro_Code, y = y_cld, label = CLD),
+    inherit.aes = FALSE, fontface = "bold", size = 3.2, color = "#1A1A1A"
+  ) +
+  facet_wrap(~ Variable, scales = "free_y", ncol = 3) +
+  scale_fill_manual(values = pal_code) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.16))) +
+  labs(
+    title    = "Environmental & Anthropogenic Differentiation Across Nepal's 5 Pyroregions",
+    subtitle = "Top 12 predictors ranked by ANOVA η²; distinct letters denote Tukey HSD p < 0.05",
+    x        = "Pyroregion", y = NULL, fill = "Pyroregion"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(strip.text = element_text(face = "bold", size = 10),
+        panel.grid.minor = element_blank(), legend.position = "bottom")
+
+print(p_box)
+ggsave(file.path(params$out_dir, "Stage2_ANOVA_Boxplots_K5.png"),
+       p_box, width = 12, height = 9.5, dpi = 300, bg = "white")
+
+```
+
+#4. Collinearity Screening, Distance-Based RDA (vegan::dbrda) & 4-Pillar Variation Partitioning####
+
+```{r}
+resp_cols <- c("log_W_F", "log_BA_F", "CV_BA_Clean", "PreMon_W", "log_FRP_P95", "Night_Frac")
+
+rda_df <- stage2_active %>%
+  dplyr::select(Unit_ID, Pyro_Code, all_of(resp_cols), all_of(avail_vars)) %>%
+  drop_na()
+
+cat(sprintf("Complete-case municipalities entering db-RDA: n = %d / %d\n", nrow(rda_df), nrow(stage2_active)))
+
+Y_scaled <- scale(as.matrix(rda_df[, resp_cols]))
+Y_dist   <- dist(Y_scaled, method = "euclidean")
+
+# Step 1: Pairwise |r| screen (retains stronger ANOVA Eta^2 predictor from each collinear pair)
+eta_rank  <- setNames(anova_tbl$Eta2, anova_tbl$Variable)
+X_std     <- as.data.frame(scale(rda_df[, avail_vars, drop = FALSE]))
+keep_vars <- avail_vars
+
+repeat {
+  cm <- abs(cor(X_std[, keep_vars, drop = FALSE], use = "complete.obs"))
+  diag(cm) <- 0
+  max_r <- max(cm)
+  if (max_r < params$cor_cutoff || length(keep_vars) <= 2) break
+  idx    <- which(cm == max_r, arr.ind = TRUE)[1, ]
+  v1     <- keep_vars[idx[1]]; v2 <- keep_vars[idx[2]]
+  drop_v <- if (eta_rank[v1] < eta_rank[v2]) v1 else v2
+  cat(sprintf("Drop %-22s (|r| = %.2f with %-22s)\n", drop_v, max_r, ifelse(drop_v == v1, v2, v1)))
+  keep_vars <- setdiff(keep_vars, drop_v)
+}
+
+# Step 2: Iterative VIF pruning inside db-RDA
+repeat {
+  vifs <- vif.cca(dbrda(Y_dist ~ ., data = X_std[, keep_vars, drop = FALSE]))
+  if (max(vifs, na.rm = TRUE) < params$vif_cutoff || length(keep_vars) <= 2) break
+  drop_v <- names(which.max(vifs))
+  cat(sprintf("Drop %-22s (VIF = %.2f >= %.1f)\n", drop_v, max(vifs), params$vif_cutoff))
+  keep_vars <- setdiff(keep_vars, drop_v)
+}
+
+X_screened <- X_std[, keep_vars, drop = FALSE]
+cat("\nScreened predictors entering forward db-RDA (", ncol(X_screened), "):\n")
+print(round(vif.cca(dbrda(Y_dist ~ ., data = X_screened)), 2))
+
+# Step 3: Forward-stepwise parsimonious db-RDA (Blanchet et al. 2008 double-stopping rule)
+mod_null <- dbrda(Y_dist ~ 1, data = X_screened)
+mod_full <- dbrda(Y_dist ~ ., data = X_screened)
+mod_step <- ordiR2step(
+  mod_null, scope = formula(mod_full), direction = "forward",
+  R2scope = TRUE, permutations = how(nperm = params$n_perm), trace = FALSE
+)
+
+r2_full <- RsquareAdj(mod_full)
+r2_step <- RsquareAdj(mod_step)
+sel_terms <- attr(terms(mod_step), "term.labels")
+
+cat(sprintf("\nFull db-RDA        : R2 = %.3f | Adj-R2 = %.3f\n", r2_full$r.squared, r2_full$adj.r.squared))
+cat(sprintf("Parsimonious db-RDA: R2 = %.3f | Adj-R2 = %.3f (%d drivers)\n",
+            r2_step$r.squared, r2_step$adj.r.squared, length(sel_terms)))
+
+print(anova.cca(mod_step, permutations = params$n_perm))
+print(anova.cca(mod_step, by = "axis", permutations = params$n_perm))
+
+margin_tbl <- as.data.frame(anova.cca(mod_step, by = "margin", permutations = params$n_perm)) %>%
+  rownames_to_column("Driver") %>%
+  mutate(
+    Pillar = coalesce(unname(pillar_registry[Driver]), "—"),
+    across(any_of(c("Variance", "SumOfSqs", "F")), ~ round(.x, 3))
+  ) %>%
+  arrange(desc(F))
+
+
+write_csv(margin_tbl, file.path(params$out_dir, "Stage2_dbRDA_Marginal_Tests_K5.csv"))
+knitr::kable(margin_tbl, caption = sprintf("Marginal permutation tests for parsimonious db-RDA (Adj-R² = %.3f).", r2_step$adj.r.squared)) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+
+# Step 4: 4-Pillar Variation Partitioning (Climate, Topography, Biophysical, Socioeconomic)
+pillar_grp <- split(sel_terms, pillar_registry[sel_terms])
+pillar_grp <- pillar_grp[map_int(pillar_grp, length) > 0]
+
+if (length(pillar_grp) >= 2 && length(pillar_grp) <= 4) {
+  vp_args <- unname(map(pillar_grp, ~ X_screened[, .x, drop = FALSE]))
+  vp_fit  <- do.call(varpart, c(list(Y = Y_dist), vp_args))
+  print(vp_fit$part$indfract)
+
+  png(file.path(params$out_dir, "Stage2_VarPart_4Pillars_K5.png"), width = 2400, height = 1900, res = 300)
+  plot(vp_fit, Xnames = names(pillar_grp),
+       bg = c("#E69F00", "#56B4E9", "#009E73", "#CC79A7")[seq_along(pillar_grp)],
+       digits = 2, cex = 1.05)
+  dev.off()
+
+  plot(vp_fit, Xnames = names(pillar_grp),
+       bg = c("#E69F00", "#56B4E9", "#009E73", "#CC79A7")[seq_along(pillar_grp)],
+       digits = 2, cex = 1.05)
+}
+
+
+# Step 5: Publication-grade db-RDA Triplot (exact-tip anchored, outward-aligned)
+eig_vals <- eigenvals(mod_step, model = "constrained")
+var_pct  <- round(100 * eig_vals[1:2] / mod_step$tot.chi, 1)
+
+short_labels <- c(
+  HEB = "P1 (HEB)",
+  HRP = "P2 (HRP)",
+  MNP = "P3 (MNP)",
+  HIW = "P4 (HIW)",
+  ELP = "P5 (ELP)"
+)
+
+driver_labels <- c(
+  Temp_PreMon_Max      = "Max Pre-Monsoon Temp",
+  PreMon_SoilMoist_mm  = "Soil Moisture",
+  Precip_Annual        = "Annual Precip.",
+  Precip_PostWin       = "Winter Precip.",
+  DryPrecip_Share      = "Dry Precip. Share",
+  South_Aspect_Pct     = "South Aspect",
+  Latitude             = "Latitude",
+  River_Density        = "River Density",
+  NDVI_PreMon          = "Pre-Monsoon NDVI",
+  Grassland_Pct        = "Grassland %",
+  OWL_Pct              = "OWL %",
+  Cropland_Pct         = "Cropland %",
+  Protected_Area_Pct   = "Protected Area %",
+  Road_Density         = "Road Density",
+  Pop_Change_00_20_Pct = "Pop. Change (00–20)",
+  Human_Mod_gHM        = "Human Mod. (gHM)",
+  Abs_Abroad_HH_Pct    = "Absentee HH %",
+  Fuelwood_HH_Pct      = "Fuelwood HH %",
+  Literacy_Rate        = "Literacy Rate",
+  Livestock_Biomass    = "Livestock Biomass"
+)
+
+site_sc <- as_tibble(scores(mod_step, display = "sites", choices = 1:2, scaling = 2)) %>%
+  mutate(Pyro_Code = rda_df$Pyro_Code)
+
+arrow_mult <- 2.15
+bp_sc <- as_tibble(scores(mod_step, display = "bp", choices = 1:2, scaling = 2), rownames = "Driver") %>%
+  mutate(
+    Label = coalesce(unname(driver_labels[Driver]), Driver),
+    vec_x = dbRDA1 * arrow_mult,
+    vec_y = dbRDA2 * arrow_mult,
+    len   = sqrt(vec_x^2 + vec_y^2),
+    # Equal radial nudge outward along each arrow's trajectory
+    nx    = ifelse(len > 0, (vec_x / len) * 0.16, 0),
+    ny    = ifelse(len > 0, (vec_y / len) * 0.16, 0),
+    # Quadrant-aware alignment so text grows away from arrow shafts
+    hj    = case_when(
+      vec_x >  0.18 ~ 0,
+      vec_x < -0.18 ~ 1,
+      TRUE          ~ 0.5
+    )
+  )
+
+p_rda <- ggplot(site_sc, aes(x = dbRDA1, y = dbRDA2, color = Pyro_Code, fill = Pyro_Code)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey78", linewidth = 0.45) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey78", linewidth = 0.45) +
+  geom_point(alpha = 0.36, size = 1.7) +
+  stat_ellipse(geom = "polygon", level = 0.68, alpha = 0.08, linewidth = 0.85, show.legend = FALSE) +
+  geom_segment(
+    data = bp_sc, aes(x = 0, y = 0, xend = vec_x, yend = vec_y),
+    inherit.aes = FALSE,
+    arrow = arrow(length = unit(0.17, "cm"), angle = 20, type = "closed"),
+    color = "#222222", linewidth = 0.58
+  ) +
+  geom_label_repel(
+    data = bp_sc, aes(x = vec_x, y = vec_y, label = Label, hjust = hj),
+    inherit.aes        = FALSE,
+    nudge_x            = bp_sc$nx,
+    nudge_y            = bp_sc$ny,
+    size               = 3.3,
+    fontface           = "bold",
+    color              = "#111111",
+    fill               = scales::alpha("white", 0.72),
+    label.size         = NA,
+    label.padding      = unit(0.10, "lines"),
+    box.padding        = unit(0.32, "lines"),
+    point.padding      = unit(0.32, "lines"),
+    min.segment.length = 0.35,
+    segment.color      = "grey45",
+    segment.size       = 0.35,
+    max.overlaps       = Inf,
+    force              = 6,
+    force_pull         = 0.6,
+    max.iter           = 15000,
+    seed               = 42
+  ) +
+  scale_color_manual(values = pal_code, labels = short_labels) +
+  scale_fill_manual(values = pal_code, guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0.30, 0.24))) +
+  scale_y_continuous(expand = expansion(mult = c(0.14, 0.14))) +
+  coord_fixed(ratio = 1, clip = "off") +
+  guides(color = guide_legend(nrow = 1, override.aes = list(alpha = 1, size = 3.5))) +
+  labs(
+    title    = "Distance-Based RDA of Nepal's 5 Wildfire Pyroregions",
+    subtitle = sprintf("Parsimonious Adj-R² = %.1f%% (p < 0.001, %d permutations; %d selected drivers)",
+                       100 * r2_step$adj.r.squared, params$n_perm, length(sel_terms)),
+    x        = sprintf("dbRDA1 (%.1f%% of total variance)", var_pct[1]),
+    y        = sprintf("dbRDA2 (%.1f%% of total variance)", var_pct[2]),
+    color    = NULL
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title           = element_text(face = "bold", size = 14.5, hjust = 0),
+    plot.subtitle        = element_text(color = "grey35", size = 10.5, margin = margin(b = 8)),
+    panel.grid.minor     = element_blank(),
+    panel.grid.major     = element_line(color = "grey92", linewidth = 0.35),
+    panel.border         = element_rect(color = "grey70", fill = NA, linewidth = 0.6),
+    legend.position      = "top",
+    legend.direction     = "horizontal",
+    legend.justification = "left",
+    legend.text          = element_text(size = 10.5, face = "bold"),
+    legend.key.width     = unit(0.6, "cm"),
+    legend.margin        = margin(t = 0, b = 4),
+    plot.margin          = margin(12, 16, 12, 12)
+  )
+
+print(p_rda)
+ggsave(file.path(params$out_dir, "Stage2_dbRDA_Triplot_K5.png"),
+       p_rda, width = 9.6, height = 8.4, dpi = 300, bg = "white")
+
+
+
+```
+
+

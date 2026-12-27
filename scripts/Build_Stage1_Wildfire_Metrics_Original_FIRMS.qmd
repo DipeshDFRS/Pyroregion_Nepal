@@ -1,0 +1,537 @@
+---
+title: "Nepal Pyroregions Stage 1 Wildfire Metrics (Flammable Fuel = Forest + Grassland + OWL)"
+subtitle: "30 m ICIMOD NLCMS Fuel Mask + MODIS MCD64monthly + Original FIRMS Archive/NRT (2001–2025)"
+author: "Dipesh Kumar Sharma"
+date: today
+params:
+  nlcms_root:  "D:/P_laptop_predictors/Fire/ICIMOD_landcover"
+  ba_root:     "D:/P_laptop_predictors/Fire/Burnt_Area_nepal"
+  archive_shp: "D:/P_laptop_predictors/Fire/MERRA/DL_FIRE_M-C61_638567/fire_archive_M-C61_638567.shp"
+  nrt_shp:     "D:/P_laptop_predictors/Fire/MERRA/DL_FIRE_M-C61_638567/fire_nrt_M-C61_638567.shp"
+  local_shp:   "D:/P_laptop_predictors/Fire/Local_Unit/local_unit.shp"
+  out_dir:     "D:/P_laptop_predictors/Fire/Output/Stage1_FuelMasked"
+  ref_lc_year: 2013    # Midpoint NLCMS year for 2001–2025 (matches Elia et al. 2022)
+  use_lc_mean: false   # Set true to average Fuel_km2 across all 2001–2022 NLCMS years
+  start_year:  2001
+  end_year:    2025    # Switch to 2024 for strict full-calendar-year sensitivity run
+  min_conf:    50      # Primary = 30; re-run with 50 for sensitivity test
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: true
+    embed-resources: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## 1. Setup, Municipal Boundaries & Verify NLCMS Class Codes
+
+```{r}
+library(terra)
+library(sf)
+library(exactextractr)
+library(foreign)
+library(tidyverse)
+library(lubridate)
+library(kableExtra)
+
+dir.create(params$out_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Official ICIMOD / FRTC NLCMS codes (verify against printed VAT / freq table below)
+CODE_FOREST    <- 4L
+CODE_BUILTUP   <- 6L
+CODE_CROPLAND  <- 7L
+CODE_GRASSLAND <- 10L
+CODE_OWL       <- 11L
+FUEL_CODES     <- c(CODE_FOREST, CODE_GRASSLAND, CODE_OWL)
+
+# 1. Load municipal boundaries (777 rows -> 775 unique Unit_IDs after multipart merge)
+nepal_sf <- st_read(params$local_shp, quiet = TRUE) %>%
+  mutate(Unit_ID = paste(DISTRICT, GaPa_NaPa, sep = "_")) %>%
+  st_make_valid()
+
+# 2. Discover annual NLCMS GeoTIFFs matching lcYYYY.tif inside nlcms_YYYY/data/
+lc_files <- list.files(
+  path        = params$nlcms_root,
+  pattern     = "^lc\\d{4}\\.tif$",
+  recursive   = TRUE,
+  full.names  = TRUE,
+  ignore.case = TRUE
+)
+
+lc_tbl <- tibble(file_path = lc_files) %>%
+  mutate(Year = as.integer(str_extract(basename(file_path), "\\d{4}"))) %>%
+  filter(!is.na(Year)) %>%
+  distinct(Year, .keep_all = TRUE) %>%
+  arrange(Year)
+
+cat(sprintf("Found %d annual NLCMS rasters (%d–%d).\n",
+            nrow(lc_tbl), min(lc_tbl$Year), max(lc_tbl$Year)))
+
+# Pick midpoint reference year (or nearest available year)
+ref_idx   <- which.min(abs(lc_tbl$Year - params$ref_lc_year))
+ref_lc_yr <- lc_tbl$Year[ref_idx]
+ref_lc_fp <- lc_tbl$file_path[ref_idx]
+cat(sprintf("Reference NLCMS raster (%d): %s\n", ref_lc_yr, ref_lc_fp))
+
+# Print ArcGIS VAT (if present) + raster pixel frequency table to verify codes 4, 10, 11
+vat_dbf <- paste0(ref_lc_fp, ".vat.dbf")
+if (file.exists(vat_dbf)) {
+  cat("ArcGIS VAT table:\n")
+  print(foreign::read.dbf(vat_dbf))
+}
+lulc_ref <- rast(ref_lc_fp)
+print(freq(lulc_ref))
+```
+
+#2. Extract Exact 30 m Flammable Wildland Fuel (Fuel_km2 = Forest + Grassland + OWL)####
+```{r}
+nepal_lc <- st_transform(nepal_sf, crs(lulc_ref))
+
+# Exact geodesic area (km^2) per class inside each municipal polygon
+extract_nlcms_areas <- function(r_lc, polys_sf) {
+  sum_classes <- function(df) {
+    if (nrow(df) == 0) {
+      return(data.frame(
+        Forest_km2 = 0, Grassland_km2 = 0, OWL_km2 = 0, Fuel_km2 = 0,
+        Cropland_km2 = 0, Builtup_km2 = 0, Total_Land_km2 = 0
+      ))
+    }
+    ok <- !is.na(df$value)
+    v  <- df$value[ok]
+    a  <- df$coverage_area[ok] / 1e6  # m^2 -> km^2
+    data.frame(
+      Forest_km2     = sum(a[v == CODE_FOREST]),
+      Grassland_km2  = sum(a[v == CODE_GRASSLAND]),
+      OWL_km2        = sum(a[v == CODE_OWL]),
+      Fuel_km2       = sum(a[v %in% FUEL_CODES]),
+      Cropland_km2   = sum(a[v == CODE_CROPLAND]),
+      Builtup_km2    = sum(a[v == CODE_BUILTUP]),
+      Total_Land_km2 = sum(a)
+    )
+  }
+
+  ext_df <- exact_extract(
+    r_lc, polys_sf,
+    coverage_area = TRUE,
+    summarize_df  = TRUE,
+    fun           = sum_classes,
+    progress      = FALSE
+  )
+
+  # Collapse multipart polygons (BARDIYA_Bansagadhi & NAWALPARASI_E_Binayee Tribeni)
+  bind_cols(
+    polys_sf %>% st_drop_geometry() %>%
+      dplyr::select(Unit_ID, Province, DISTRICT, GaPa_NaPa, Type_GN),
+    ext_df
+  ) %>%
+    group_by(Unit_ID, Province, DISTRICT, GaPa_NaPa, Type_GN) %>%
+    summarise(across(ends_with("_km2"), ~ sum(.x, na.rm = TRUE)), .groups = "drop")
+}
+
+if (isTRUE(params$use_lc_mean)) {
+  lc_span <- lc_tbl %>% filter(Year >= max(params$start_year, 2001), Year <= params$end_year)
+  cat(sprintf("Computing multi-year mean fuel area across %d NLCMS years (%d–%d)...\n",
+              nrow(lc_span), min(lc_span$Year), max(lc_span$Year)))
+  muni_fuel <- map_dfr(seq_len(nrow(lc_span)), function(k) {
+    extract_nlcms_areas(rast(lc_span$file_path[k]), nepal_lc)
+  }) %>%
+    group_by(Unit_ID, Province, DISTRICT, GaPa_NaPa, Type_GN) %>%
+    summarise(across(ends_with("_km2"), ~ mean(.x, na.rm = TRUE)), .groups = "drop")
+} else {
+  muni_fuel <- extract_nlcms_areas(lulc_ref, nepal_lc)
+}
+
+muni_fuel <- muni_fuel %>%
+  mutate(
+    Forest_Pct    = ifelse(Total_Land_km2 > 0, 100 * Forest_km2    / Total_Land_km2, 0),
+    Grassland_Pct = ifelse(Total_Land_km2 > 0, 100 * Grassland_km2 / Total_Land_km2, 0),
+    OWL_Pct       = ifelse(Total_Land_km2 > 0, 100 * OWL_km2       / Total_Land_km2, 0),
+    Fuel_Pct      = ifelse(Total_Land_km2 > 0, 100 * Fuel_km2      / Total_Land_km2, 0),
+    Cropland_Pct  = ifelse(Total_Land_km2 > 0, 100 * Cropland_km2  / Total_Land_km2, 0),
+    Builtup_Pct   = ifelse(Total_Land_km2 > 0, 100 * Builtup_km2   / Total_Land_km2, 0)
+  )
+
+cat(sprintf(
+  "Nepal Total: %s km^2 | Forest: %s (%.1f%%) | Grassland: %s (%.1f%%) | OWL: %s (%.1f%%) | Combined Fuel (F): %s km^2 (%.1f%%)\n",
+  scales::comma(sum(muni_fuel$Total_Land_km2), accuracy = 0.1),
+  scales::comma(sum(muni_fuel$Forest_km2),     accuracy = 0.1), 100 * sum(muni_fuel$Forest_km2)    / sum(muni_fuel$Total_Land_km2),
+  scales::comma(sum(muni_fuel$Grassland_km2),  accuracy = 0.1), 100 * sum(muni_fuel$Grassland_km2) / sum(muni_fuel$Total_Land_km2),
+  scales::comma(sum(muni_fuel$OWL_km2),        accuracy = 0.1), 100 * sum(muni_fuel$OWL_km2)       / sum(muni_fuel$Total_Land_km2),
+  scales::comma(sum(muni_fuel$Fuel_km2),       accuracy = 0.1), 100 * sum(muni_fuel$Fuel_km2)      / sum(muni_fuel$Total_Land_km2)
+))
+cat(sprintf("Units with Fuel_km2 < 1 km^2: %d / %d\n",
+            sum(muni_fuel$Fuel_km2 < 1), nrow(muni_fuel)))
+
+write_csv(muni_fuel, file.path(params$out_dir, "Nepal_NLCMS_Municipal_Fuel_FGO_km2.csv"))
+
+```
+
+#3. Process MCD64monthly (2001–2025) Weighted by Flammable Fuel (Forest + Grassland + OWL)####
+```{r}
+# 1. Discover monthly burndate rasters (2001–2025; skips partial year 2000 & ba_qa files)
+all_bd_files <- list.files(
+  path       = params$ba_root,
+  pattern    = "\\.burndate\\.tif$",
+  recursive  = TRUE,
+  full.names = TRUE
+)
+
+file_tbl <- tibble(file_path = all_bd_files) %>%
+  mutate(
+    fname = basename(file_path),
+    Year  = as.integer(sub(".*\\.A(\\d{4})(\\d{3})\\..*", "\\1", fname)),
+    DOY   = as.integer(sub(".*\\.A(\\d{4})(\\d{3})\\..*", "\\2", fname)),
+    Date  = as.Date(paste0(Year, "-", DOY), format = "%Y-%j"),
+    Month = as.integer(format(Date, "%m"))
+  ) %>%
+  filter(Year >= params$start_year, Year <= params$end_year) %>%
+  arrange(Year, Month)
+
+# 2. Align 30 m Flammable Fuel (4, 10, 11) to Nepal 500 m MCD64 grid
+r_template   <- rast(file_tbl$file_path[1])
+nepal_mcd    <- st_transform(nepal_sf, crs(r_template))
+nepal_ext    <- ext(vect(nepal_mcd)) + 0.05
+r_nepal_tmpl <- crop(r_template, nepal_ext)
+cell_ha      <- cellSize(r_nepal_tmpl, unit = "ha")
+
+fuel_30m_bin <- ifel(lulc_ref %in% FUEL_CODES, 1, 0)
+if (!same.crs(fuel_30m_bin, r_nepal_tmpl)) {
+  fuel_30m_bin <- project(fuel_30m_bin, crs(r_nepal_tmpl), method = "near")
+}
+
+# Exact wildland fuel fraction (0–1) inside each 500 m pixel
+fuel_frac_500m <- resample(fuel_30m_bin, r_nepal_tmpl, method = "average")
+fuel_frac_500m <- ifel(is.na(fuel_frac_500m), 0, fuel_frac_500m)
+
+# Binary wildland fuel mask (>=10% fuel) for integer pixel reburn counts
+fuel_bin_500m  <- ifel(fuel_frac_500m >= 0.10, 1, 0)
+
+# 1-pixel (~500 m) buffered fuel mask for fast 1 km MODIS FIRMS point filtering
+fuel_buf_500m  <- focal(ifel(fuel_frac_500m >= 0.05, 1, 0), w = 3, fun = "max", na.rm = TRUE)
+
+# Effective flammable fuel hectares per 500 m cell (excludes cropland inside mixed pixels)
+eff_fuel_ha <- cell_ha * fuel_frac_500m
+
+writeRaster(fuel_frac_500m, file.path(params$out_dir, "Nepal_FuelFrac_500m_FGO.tif"), overwrite = TRUE)
+writeRaster(fuel_buf_500m,  file.path(params$out_dir, "Nepal_FuelBuf_500m_FGO.tif"),  overwrite = TRUE)
+
+# 3. Annual 3-season fuel-weighted burned area & 25-year pixel reburn counter
+years_vec   <- sort(unique(file_tbl$Year))
+annual_list <- vector("list", length(years_vec))
+
+burn_years_count <- rast(r_nepal_tmpl)
+values(burn_years_count) <- 0
+
+union_binary <- function(r_list, tmpl) {
+  if (length(r_list) == 0) {
+    out <- rast(tmpl); values(out) <- 0; return(out)
+  }
+  max(rast(r_list), na.rm = TRUE)
+}
+
+for (i in seq_along(years_vec)) {
+  yr      <- years_vec[i]
+  sub_tbl <- file_tbl %>% filter(Year == yr)
+
+  month_bin <- map(sub_tbl$file_path, function(fp) {
+    r <- crop(rast(fp), nepal_ext)
+    ifel(!is.na(r) & r >= 1 & r <= 366, 1, 0)
+  })
+
+  burn_ann  <- union_binary(month_bin, r_nepal_tmpl)
+  burn_pre  <- union_binary(month_bin[sub_tbl$Month %in% 3:5], r_nepal_tmpl)
+  burn_mon  <- union_binary(month_bin[sub_tbl$Month %in% 6:9], r_nepal_tmpl)
+  burn_post <- union_binary(month_bin[sub_tbl$Month %in% c(1, 2, 10, 11, 12)], r_nepal_tmpl)
+
+  burn_years_count <- burn_years_count + (burn_ann * fuel_bin_500m)
+
+  area_stack <- c(
+    burn_ann  * eff_fuel_ha,
+    burn_pre  * eff_fuel_ha,
+    burn_mon  * eff_fuel_ha,
+    burn_post * eff_fuel_ha
+  )
+  names(area_stack) <- c("Burn_Annual_Ha", "Burn_PreMonsoon_Ha",
+                         "Burn_Monsoon_Ha", "Burn_PostMonWinter_Ha")
+
+  ext_df <- exact_extract(area_stack, nepal_mcd, fun = "sum", progress = FALSE)
+  names(ext_df) <- sub("^sum\\.", "", names(ext_df))
+
+  annual_list[[i]] <- bind_cols(
+    nepal_mcd %>% st_drop_geometry() %>% dplyr::select(Unit_ID),
+    ext_df
+  ) %>%
+    group_by(Unit_ID) %>%
+    summarise(across(ends_with("_Ha"), ~ sum(.x, na.rm = TRUE)), .groups = "drop") %>%
+    mutate(Year = yr)
+
+  rm(month_bin, burn_ann, burn_pre, burn_mon, burn_post, area_stack, ext_df)
+  invisible(gc())
+}
+
+annual_ba_df <- bind_rows(annual_list)
+write_csv(annual_ba_df, file.path(params$out_dir, "Nepal_MCD64_FGO_Annual_BA_2001_2025.csv"))
+writeRaster(burn_years_count, file.path(params$out_dir, "Nepal_MCD64_FGO_BurnYears_2001_2025.tif"), overwrite = TRUE)
+
+# 4. Pixel-level reburn (FRI) & temporal recurrence/variability (with weighted.mean fix)
+n_total_years <- length(years_vec)
+
+reburn_stack <- c(
+  ifel(burn_years_count >= 1, 1, 0) * eff_fuel_ha,
+  ifel(burn_years_count >= 2, 1, 0) * eff_fuel_ha,
+  ifel(burn_years_count >= 5, 1, 0) * eff_fuel_ha
+)
+names(reburn_stack) <- c("Ever_Burned_Ha", "Reburned_Ge2_Ha", "Chronic_Reburn_Ge5_Ha")
+
+reburn_ext <- exact_extract(reburn_stack, nepal_mcd, fun = "sum", progress = FALSE)
+names(reburn_ext) <- sub("^sum\\.", "", names(reburn_ext))
+
+burn_freq_masked <- ifel(burn_years_count >= 1, burn_years_count, NA)
+mean_freq_vec    <- exact_extract(burn_freq_masked, nepal_mcd, fun = "mean", progress = FALSE)
+
+reburn_muni <- bind_cols(
+  nepal_mcd %>% st_drop_geometry() %>% dplyr::select(Unit_ID),
+  reburn_ext,
+  Mean_BurnYears_On_Burned = mean_freq_vec
+) %>%
+  group_by(Unit_ID) %>%
+  summarise(
+    # Compute weighted.mean BEFORE Ever_Burned_Ha is collapsed to length 1
+    Mean_BurnYears_On_Burned = weighted.mean(
+      Mean_BurnYears_On_Burned,
+      w = pmax(Ever_Burned_Ha, 1e-6),
+      na.rm = TRUE
+    ),
+    Ever_Burned_Ha        = sum(Ever_Burned_Ha, na.rm = TRUE),
+    Reburned_Ge2_Ha       = sum(Reburned_Ge2_Ha, na.rm = TRUE),
+    Chronic_Reburn_Ge5_Ha = sum(Chronic_Reburn_Ge5_Ha, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Mean_BurnYears_On_Burned = ifelse(Ever_Burned_Ha > 0 & !is.nan(Mean_BurnYears_On_Burned),
+                                      Mean_BurnYears_On_Burned, 0),
+    Reburn_Fraction = ifelse(Ever_Burned_Ha > 0, Reburned_Ge2_Ha / Ever_Burned_Ha, 0),
+    Chronic_Frac    = ifelse(Ever_Burned_Ha > 0, Chronic_Reburn_Ge5_Ha / Ever_Burned_Ha, 0),
+    Mean_FRI_Years  = ifelse(Mean_BurnYears_On_Burned > 0,
+                             n_total_years / Mean_BurnYears_On_Burned, NA_real_)
+  )
+
+ba_muni <- annual_ba_df %>%
+  group_by(Unit_ID) %>%
+  summarise(
+    n_years_BA      = n_distinct(Year),
+    Total_Burn_Ha   = sum(Burn_Annual_Ha, na.rm = TRUE),
+    Mean_Burn_Ha    = mean(Burn_Annual_Ha, na.rm = TRUE),
+    SD_Burn_Ha      = sd(Burn_Annual_Ha, na.rm = TRUE),
+    P95_Burn_Ha     = as.numeric(quantile(Burn_Annual_Ha, 0.95, na.rm = TRUE)),
+    Years_Burned    = sum(Burn_Annual_Ha > 0, na.rm = TRUE),
+    Fire_Recurrence = Years_Burned / n_years_BA,
+    CV_BA           = ifelse(Mean_Burn_Ha > 0, SD_Burn_Ha / Mean_Burn_Ha, 0),
+    PreMon_B        = ifelse(Total_Burn_Ha > 0, sum(Burn_PreMonsoon_Ha) / Total_Burn_Ha, 0),
+    Monsoon_B       = ifelse(Total_Burn_Ha > 0, sum(Burn_Monsoon_Ha) / Total_Burn_Ha, 0),
+    PostWin_B       = ifelse(Total_Burn_Ha > 0, sum(Burn_PostMonWinter_Ha) / Total_Burn_Ha, 0),
+    .groups         = "drop"
+  ) %>%
+  left_join(reburn_muni, by = "Unit_ID")
+
+```
+#4. Process Original FIRMS (Archive + NRT) Masked to Flammable Fuel (Forest + Grassland + OWL)####
+```{r}
+# 1. Read and merge original MODIS Collection 6.1 Archive + NRT shapefiles
+f_arch <- st_read(params$archive_shp, quiet = TRUE) %>% mutate(SOURCE = "Archive")
+f_nrt  <- st_read(params$nrt_shp,     quiet = TRUE) %>% mutate(TYPE = NA_integer_, SOURCE = "NRT")
+
+fire_raw <- bind_rows(
+  f_arch %>% mutate(ACQ_DATE = as.Date(ACQ_DATE), ACQ_TIME = as.character(ACQ_TIME)),
+  f_nrt  %>% mutate(ACQ_DATE = as.Date(ACQ_DATE), ACQ_TIME = as.character(ACQ_TIME))
+) %>%
+  mutate(
+    Year         = year(ACQ_DATE),
+    Month        = month(ACQ_DATE),
+    DOY          = yday(ACQ_DATE),
+    CONFIDENCE   = as.numeric(CONFIDENCE),
+    FRP          = as.numeric(FRP),
+    SCAN         = as.numeric(SCAN),
+    TRACK        = as.numeric(TRACK),
+    FRP_AreaNorm = FRP / (SCAN * TRACK)
+  ) %>%
+  arrange(SOURCE) %>%
+  distinct(LATITUDE, LONGITUDE, ACQ_DATE, ACQ_TIME, SATELLITE, .keep_all = TRUE)
+
+# 2. Filter year, vegetation source, confidence, and positive FRP
+fire_clean <- fire_raw %>%
+  filter(
+    Year >= params$start_year, Year <= params$end_year,
+    TYPE == 0 | is.na(TYPE),
+    CONFIDENCE >= params$min_conf,
+    !is.na(FRP), FRP > 0
+  ) %>%
+  mutate(pt_id = row_number()) %>%
+  st_transform(crs(fuel_buf_500m))
+
+n_before_mask <- nrow(fire_clean)
+
+# 3. Fast wildland fuel filter using ~500 m buffered Forest + Grassland + OWL mask
+in_fuel <- terra::extract(fuel_buf_500m, vect(fire_clean))[, 2]
+fire_wildland <- fire_clean[!is.na(in_fuel) & in_fuel == 1, ]
+
+cat(sprintf("FIRMS detections before FGO fuel mask: %s | Retained on Forest+Grassland+OWL (500 m buf): %s (%.1f%%)\n",
+            scales::comma(n_before_mask),
+            scales::comma(nrow(fire_wildland)),
+            100 * nrow(fire_wildland) / n_before_mask))
+
+# 4. Spatial join to municipalities (CRS aligned to nepal_mcd)
+fire_joined <- st_join(
+  fire_wildland,
+  nepal_mcd %>% dplyr::select(Unit_ID),
+  left = FALSE
+) %>%
+  distinct(pt_id, .keep_all = TRUE) %>%
+  st_drop_geometry() %>%
+  mutate(
+    Season = case_when(
+      Month %in% 3:5                 ~ "PreMon",
+      Month %in% 6:9                 ~ "Monsoon",
+      Month %in% c(1, 2, 10, 11, 12) ~ "PostWin",
+      TRUE                           ~ NA_character_
+    ),
+    ang_rad = 2 * pi * (DOY - 1) / 365.25
+  )
+
+# 5. Recompute national high-intensity FRP cutoffs strictly on wildland (FGO) fires
+frp_cutoffs   <- quantile(fire_joined$FRP, probs = c(0.50, 0.75, 0.90, 0.95), na.rm = TRUE)
+frp_q90_nepal <- as.numeric(frp_cutoffs["90%"])
+frp_norm_q90  <- as.numeric(quantile(fire_joined$FRP_AreaNorm, probs = 0.90, na.rm = TRUE))
+
+cat(sprintf("Wildland FGO Nepal Q90 FRP cutoff  : %.2f MW (Median=%.2f, Q75=%.2f, Q95=%.2f)\n",
+            frp_q90_nepal, frp_cutoffs["50%"], frp_cutoffs["75%"], frp_cutoffs["95%"]))
+cat(sprintf("Wildland FGO Area-norm Q90 cutoff  : %.2f MW/km^2\n", frp_norm_q90))
+
+n_yrs_span <- params$end_year - params$start_year + 1
+
+# 6. Aggregate municipal active-fire, FRP, seasonality & circular-seasonality metrics
+af_muni <- fire_joined %>%
+  group_by(Unit_ID) %>%
+  summarise(
+    Total_Fires      = n(),
+    Years_ActiveFire = n_distinct(Year),
+    Mean_Fires_Yr    = Total_Fires / n_yrs_span,
+    Fires_PreMon     = sum(Season == "PreMon",  na.rm = TRUE),
+    Fires_Monsoon    = sum(Season == "Monsoon", na.rm = TRUE),
+    Fires_PostWin    = sum(Season == "PostWin", na.rm = TRUE),
+    Total_FRP        = sum(FRP, na.rm = TRUE),
+    FRP_Mean         = mean(FRP, na.rm = TRUE),
+    FRP_P95          = as.numeric(quantile(FRP, 0.95, na.rm = TRUE)),
+    FRP_NormP95      = as.numeric(quantile(FRP_AreaNorm, 0.95, na.rm = TRUE)),
+    n_High_FRP       = sum(FRP >= frp_q90_nepal, na.rm = TRUE),
+    n_High_FRPNorm   = sum(FRP_AreaNorm >= frp_norm_q90, na.rm = TRUE),
+    Night_Frac       = mean(DAYNIGHT == "N", na.rm = TRUE),
+    mean_sin         = mean(sin(ang_rad), na.rm = TRUE),
+    mean_cos         = mean(cos(ang_rad), na.rm = TRUE),
+    .groups          = "drop"
+  ) %>%
+  mutate(
+    SeaW            = ifelse(Total_Fires > 0, Fires_PreMon / Total_Fires, 0),
+    OSeaW           = ifelse(Total_Fires > 0, (Fires_PostWin + Fires_Monsoon) / Total_Fires, 0),
+    PreMon_W        = SeaW,
+    Monsoon_W       = ifelse(Total_Fires > 0, Fires_Monsoon / Total_Fires, 0),
+    PostWin_W       = ifelse(Total_Fires > 0, Fires_PostWin / Total_Fires, 0),
+    HIFR            = ifelse(Total_Fires >= 5, n_High_FRP / Total_Fires, 0),
+    HIFR_AreaNorm   = ifelse(Total_Fires >= 5, n_High_FRPNorm / Total_Fires, 0),
+    Seasonal_Conc_R = sqrt(mean_sin^2 + mean_cos^2),
+    Circ_Mean_DOY   = ((atan2(mean_sin, mean_cos) %% (2 * pi)) * 365.25 / (2 * pi)) + 1
+  ) %>%
+  dplyr::select(-mean_sin, -mean_cos)
+
+cat(sprintf("Off-nadir check: cor(HIFR, HIFR_AreaNorm) = %.3f\n",
+            cor(af_muni$HIFR[af_muni$Total_Fires >= 5],
+                af_muni$HIFR_AreaNorm[af_muni$Total_Fires >= 5], use = "complete.obs")))
+
+```
+#5. Assemble Master Stage 1 Table (Denominator = Fuel_km2 [Forest + Grassland + OWL]) & Screen Collinearity####
+
+```{r}
+wildfire_stage1_fgo <- muni_fuel %>%
+  left_join(ba_muni, by = "Unit_ID") %>%
+  left_join(af_muni, by = "Unit_ID") %>%
+  mutate(
+    across(
+      c(Total_Burn_Ha, Mean_Burn_Ha, SD_Burn_Ha, P95_Burn_Ha, Years_Burned,
+        Fire_Recurrence, CV_BA, PreMon_B, Monsoon_B, PostWin_B,
+        Ever_Burned_Ha, Reburned_Ge2_Ha, Chronic_Reburn_Ge5_Ha,
+        Mean_BurnYears_On_Burned, Reburn_Fraction, Chronic_Frac,
+        Total_Fires, Years_ActiveFire, Mean_Fires_Yr,
+        Fires_PreMon, Fires_Monsoon, Fires_PostWin,
+        Total_FRP, FRP_Mean, FRP_P95, FRP_NormP95, n_High_FRP, n_High_FRPNorm,
+        Night_Frac, SeaW, OSeaW, PreMon_W, Monsoon_W, PostWin_W,
+        HIFR, HIFR_AreaNorm, Seasonal_Conc_R),
+      ~ replace_na(.x, 0)
+    ),
+    # --- Elia et al. (2022) Table 1 Density Metrics Normalized by Fuel_km2 (Forest+Grassland+OWL) ---
+    W_F      = ifelse(Fuel_km2 >= 1, Mean_Fires_Yr / Fuel_km2,             0), # n / km^2 / yr
+    BA_F     = ifelse(Fuel_km2 >= 1, Mean_Burn_Ha  / Fuel_km2,             0), # ha / km^2 / yr
+    FRP_F    = ifelse(Fuel_km2 >= 1, (Total_FRP / n_yrs_span) / Fuel_km2,  0), # MW / km^2 / yr
+    BA_WE    = ifelse(Total_Fires > 0, Total_Burn_Ha / Total_Fires,        0), # ha / detection
+    SeaB     = PreMon_B,
+    OSeaB    = PostWin_B + Monsoon_B,
+    # Pre-clustering cartographic class (avoids tiny-denominator & all-zero distortion in AP)
+    Pyro_Eligibility = case_when(
+      Fuel_km2 < 1                         ~ "Fuel_Limited (<1 km2)",
+      Total_Burn_Ha == 0 & Total_Fires == 0 ~ "Fire_Free (No Wildland Fire)",
+      TRUE                                 ~ "Active_For_Clustering"
+    )
+  )
+
+out_csv <- file.path(
+  params$out_dir,
+  sprintf("Nepal_Stage1_Wildfire_Metrics_FGO_%d_%d_CI%d.csv",
+          params$start_year, params$end_year, params$min_conf)
+)
+write_csv(wildfire_stage1_fgo, out_csv)
+
+cat("\nEligibility breakdown across 775 units:\n")
+print(table(wildfire_stage1_fgo$Pyro_Eligibility))
+
+# Sanity check on key municipalities
+wildfire_stage1_fgo %>%
+  filter(GaPa_NaPa %in% c("Bijayanagar", "Bardibas", "Godawari", "Madi", "Nashong", "Shuklaphanta National Park")) %>%
+  dplyr::select(DISTRICT, GaPa_NaPa, Forest_km2, Grassland_km2, OWL_km2, Fuel_km2,
+                Total_Fires, Total_Burn_Ha, W_F, BA_F, BA_WE, FRP_P95, HIFR, PreMon_W, PostWin_W) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2))) %>%
+  knitr::kable(caption = "Sanity check: Fuel-normalized (Forest + Grassland + OWL) Stage 1 metrics.") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+
+# Collinearity screen across active wildland-fire units (check |r| > 0.80 before Affinity Propagation)
+stage1_mat <- wildfire_stage1_fgo %>%
+  filter(Pyro_Eligibility == "Active_For_Clustering") %>%
+  transmute(
+    log_W_F         = log1p(W_F),
+    log_BA_F        = log1p(BA_F),
+    log_BA_WE       = log1p(BA_WE),
+    Fire_Recurrence = Fire_Recurrence,
+    Reburn_Fraction = Reburn_Fraction,
+    CV_BA           = CV_BA,
+    PreMon_B        = PreMon_B,
+    PreMon_W        = PreMon_W,
+    log_FRP_P95     = log1p(FRP_P95),
+    HIFR            = HIFR,
+    Night_Frac      = Night_Frac
+  )
+
+cor_mat <- round(cor(stage1_mat, use = "complete.obs"), 2)
+knitr::kable(cor_mat, caption = "Pairwise Pearson correlation matrix of Fuel-Masked Stage 1 metrics (Active units).") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+
+```
+
+
+
+
+
+
+
