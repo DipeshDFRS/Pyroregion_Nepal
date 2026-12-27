@@ -1,0 +1,754 @@
+Shp_Dist,Census_Area,Area_Norm,Abs_Internal_HH_Pct,Abs_Abroad_HH_Pct,Abs_Total_HH_Pct,Unit_ID
+DOLAKHA,Gaurishankar Gaunpalika,gaurishankar,25.55,13.23,38.78,DOLAKHA_Gaurishankar
+DOLAKHA,Bigu Gaunpalika,bigu,20.52,14.98,35.5,DOLAKHA_Bigu
+DOLAKHA,Kalinchowk Gaunpalika,kalinchowk,24.4,13.75,38.15,DOLAKHA_Kalinchok
+DOLAKHA,Baiteshwor Gaunpalika,baiteshwor,28.01,13.49,41.5,DOLAKHA_Baiteshwor
+DOLAKHA,Jiri Municipality,jiri,15.93,16.75,32.68,DOLAKHA_Jiri
+DOLAKHA,Tamakoshi Gaunpalika,tamakoshi,37.68,13.96,51.64,DOLAKHA_Tamakoshi
+DOLAKHA,Melung Gaunpalika,melung,44.85,11.47,56.32,DOLAKHA_Melung
+DOLAKHA,Shailung Gaunpalika,shailung,38.45,15.02,53.47,DOLAKHA_Sailung
+DOLAKHA,Bhimeshwor Municipality,bhimeshwor,26.35,11.67,38.02,DOLAKHA_Bhimeshwor
+SINDHUPALCHOK,Bhotekoshi Gaunpalika,bhotekoshi,20.12,22.27,42.39,SINDHUPALCHOK_Bhotekoshi
+SINDHUPALCHOK,Jugal Gaunpalika,jugal,33.19,18.22,51.41,SINDHUPALCHOK_Jugal
+SINDHUPALCHOK,Panchpokhari Thangpal Gaunpalika,panchpokharithangpal,29.54,30.66,60.2,SINDHUPALCHOK_Panchpokhari Thangpal
+SINDHUPALCHOK,Helambu Gaunpalika,helambu,29.06,25.31,54.37,SINDHUPALCHOK_Helambu
+SINDHUPALCHOK,Melanchi Municipality,melanchi,32.5,14.71,47.21,SINDHUPALCHOK_Melamchi
+SINDHUPALCHOK,Indrawoti Gaunpalika,indrawoti,34.94,16.43,51.37,SINDHUPALCHOK_Indrawati
+SINDHUPALCHOK,Choutara Sangachowkgadhi Municipality,choutarasangachowkgadhi,32.36,17.06,49.42,SINDHUPALCHOK_Chautara SangachokGadhi
+SINDHUPALCHOK,Balephi Gaunpalika,balephi,32.2,12.69,44.89,SINDHUPALCHOK_Balefi
+SINDHUPALCHOK,Bahrabise Municipality,bahrabise,22.92,16.45,39.370000000000005,SINDHUPALCHOK_Barhabise
+SINDHUPALCHOK,Tripurasundari Gaunpalika,tripurasundari,33.17,8.38,41.550000000000004,SINDHUPALCHOK_Tripurasundari
+SINDHUPALCHOK,Lisankhu Pakhar Gaunpalika,lisankhupakhar,45.58,20.5,66.08,SINDHUPALCHOK_Lisangkhu Pakhar
+SINDHUPALCHOK,Sunkoshi Gaunpalika,sunkoshi,39.59,13.37,52.96,SINDHUPALCHOK_Sunkoshi
+RASUWA,Gosaikunda Gaunpalika,gosaikunda,22.13,15.46,37.59,RASUWA_Gosaikunda
+RASUWA,Aamachhodingmo Gaunpalika,aamachhodingmo,17.85,12.92,30.770000000000003,RASUWA_Parbati Kunda
+RASUWA,Uttargaya Gaunpalika,uttargaya,17.05,16.73,33.78,RASUWA_Uttargaya
+RASUWA,Kalika Gaunpalika,kalika,13.69,16.06,29.75,RASUWA_Kalika
+RASUWA,Naukunda Gaunpalika,naukunda,14.57,18.65,33.22,RASUWA_Naukunda
+DHADING,Rubi Valley Gaunpalika,rubivalley,15.33,14.53,29.86,DHADING_Rubi Valley
+DHADING,Khaniyabas Gaunpalika,khaniyabas,32.51,22.09,54.599999999999994,DHADING_Khaniyabash
+DHADING,Ganga Jamuna Gaunpalika,gangajamuna,31.65,24.28,55.93,DHADING_Gangajamuna
+DHADING,Tripurasundari Gaunpalika,tripurasundari,29.88,20.8,50.68,DHADING_Tripura Sundari
+DHADING,Netrawati Dabjong Gaunpalika,netrawatidabjong,33.04,34.75,67.78999999999999,DHADING_Netrawati Dabjong
+DHADING,Nilkhantha Municipality,nilkhantha,31.95,23.93,55.879999999999995,DHADING_Nilakantha
+DHADING,Jwalamukhi Gaunpalika,jwalamukhi,40.04,21.07,61.11,DHADING_Jwalamukhi
+DHADING,Siddhalek Gaunpalika,siddhalek,32.23,17.37,49.599999999999994,DHADING_Siddhalek
+DHADING,Benighat Rorang Gaunpalika,benighatrorang,14.02,9.93,23.95,DHADING_Benighat Rorang
+DHADING,Gajuri Gaunpalika,gajuri,21.61,11.6,33.21,DHADING_Gajuri
+DHADING,Galchhi Gaunpalika,galchhi,27.78,12.28,40.06,DHADING_Galchi
+DHADING,Thakre Gaunpalika,thakre,22.39,12.12,34.51,DHADING_Thakre
+DHADING,Dhunibenshi Municipality,dhunibenshi,19.97,11.77,31.74,DHADING_Dhunibesi
+NUWAKOT,Dupcheshwor Gaunpalika,dupcheshwor,28.44,14.53,42.97,NUWAKOT_Dupcheshwar
+NUWAKOT,Tadi Gaunpalika,tadi,38.39,15.71,54.1,NUWAKOT_Tadi
+NUWAKOT,Suryagadhi Gaunpalika,suryagadhi,30.95,14.99,45.94,NUWAKOT_Suryagadhi
+NUWAKOT,Bidur Municipality,bidur,23.01,19.25,42.260000000000005,NUWAKOT_Bidur
+NUWAKOT,Kispang Gaunpalika,kispang,21.33,26.06,47.39,NUWAKOT_Kispang
+NUWAKOT,Myagang Gaunpalika,myagang,23.94,29.5,53.44,NUWAKOT_Meghang
+NUWAKOT,Tarakeshwor Gaunpalika,tarakeshwor,34.65,24.28,58.93,NUWAKOT_Tarkeshwar
+NUWAKOT,Belkotgadhi Municipality,belkotgadhi,35.89,12.81,48.7,NUWAKOT_Belkotgadhi
+NUWAKOT,Likhu Gaunpalika,likhu,28.81,13.33,42.14,NUWAKOT_Likhu
+NUWAKOT,Panchakanya Gaunpalika,panchakanya,40.08,15.19,55.269999999999996,NUWAKOT_Panchakanya
+NUWAKOT,Shivapuri Gaunpalika,shivapuri,43.8,13.89,57.69,NUWAKOT_Shivapuri
+NUWAKOT,Kakani Gaunpalika,kakani,27.8,15.07,42.870000000000005,NUWAKOT_Kakani
+KATHMANDU,Shankharapur Municipality,shankharapur,12.79,15,27.79,KATHMANDU_Shankharapur
+KATHMANDU,Kageshwori Manahara Municipality,kageshworimanahara,5.32,18.9,24.22,KATHMANDU_Kageshwori Manahora
+KATHMANDU,Gokarneshwor Municipality,gokarneshwor,6.54,24.56,31.099999999999998,KATHMANDU_Gokarneshwor
+KATHMANDU,Budhanilkhantha Municipality,budhanilkhantha,4.95,22.05,27,KATHMANDU_Budhanilakantha
+KATHMANDU,Tokha Municipality,tokha,5.43,20.58,26.009999999999998,KATHMANDU_Tokha
+KATHMANDU,Tarakeshwor Municipality,tarakeshwor,8.05,18.83,26.88,KATHMANDU_Tarakeshwor
+KATHMANDU,Nagarjun Municipality,nagarjun,5.79,17.29,23.08,KATHMANDU_Nagarjun
+KATHMANDU,Kathmandu Metropolitian City,kathmandu,7.02,16.24,23.259999999999998,KATHMANDU_Kathmandu
+KATHMANDU,Kirtipur Municipality,kirtipur,7.09,11.55,18.64,KATHMANDU_Kirtipur
+KATHMANDU,Chandragiri Municipality,chandragiri,6.76,17.08,23.839999999999996,KATHMANDU_Chandragiri
+KATHMANDU,Dakshinkali Municipality,dakshinkali,8.12,14.9,23.02,KATHMANDU_Dakshinkali
+BHAKTAPUR,Changunarayan Municipality,changunarayan,7.43,15.77,23.2,BHAKTAPUR_Changunarayan
+BHAKTAPUR,Bhaktapur Municipality,bhaktapur,4.59,12.34,16.93,BHAKTAPUR_Bhaktapur
+BHAKTAPUR,Madhyapur Thimi Municipality,madhyapurthimi,6.75,16.28,23.03,BHAKTAPUR_Madhyapur Thimi
+BHAKTAPUR,Suryabinayak Municipality,suryabinayak,5.59,17.68,23.27,BHAKTAPUR_Suryabinayak
+LALITPUR,Mahalaxmi Municipality,mahalaxmi,4.96,17.25,22.21,LALITPUR_Mahalaxmi
+LALITPUR,Lalitpur Metropolitian City,lalitpur,5,18.23,23.23,LALITPUR_Lalitpur
+LALITPUR,Godawari Municipality,godawari,4.12,15.75,19.87,LALITPUR_Godawari
+LALITPUR,Konjyosom Gaunpalika,konjyosom,24.32,12.79,37.11,LALITPUR_Konjyosom
+LALITPUR,Mahankal Gaunpalika,mahankal,20.06,9.59,29.65,LALITPUR_Mahankal
+LALITPUR,Bagmati Gaunpalika,bagmati,24.28,10.92,35.2,LALITPUR_Bagmati
+KABHREPALANCHOK,Chauri Deurali Gaunpalika,chaurideurali,61.67,19.92,81.59,KABHREPALANCHOK_Chaurideurali
+KABHREPALANCHOK,Bhumlu Gaunpalika,bhumlu,43.76,14.56,58.32,KABHREPALANCHOK_Bhumlu
+KABHREPALANCHOK,Mandan Deupur Municipality,mandandeupur,27.93,13.76,41.69,KABHREPALANCHOK_Mandandeupur
+KABHREPALANCHOK,Banepa Municipality,banepa,10.69,16.25,26.939999999999998,KABHREPALANCHOK_Banepa
+KABHREPALANCHOK,Dhulikhel Municipality,dhulikhel,17.63,16.66,34.29,KABHREPALANCHOK_Dhulikhel
+KABHREPALANCHOK,Panchkhal Municipality,panchkhal,24.41,15.91,40.32,KABHREPALANCHOK_Panchkhal
+KABHREPALANCHOK,Temal Gaunpalika,temal,59.95,20.05,80,KABHREPALANCHOK_Temal
+KABHREPALANCHOK,Namobuddha Municipality,namobuddha,39.06,15.86,54.92,KABHREPALANCHOK_Namobuddha
+KABHREPALANCHOK,Panauti Municipality,panauti,20.01,16.14,36.150000000000006,KABHREPALANCHOK_Panauti
+KABHREPALANCHOK,Bethanchowk Gaunpalika,bethanchowk,37.74,16.68,54.42,KABHREPALANCHOK_Bethanchowk
+KABHREPALANCHOK,Roshi Gaunpalika,roshi,46.09,19.54,65.63,KABHREPALANCHOK_Roshi
+KABHREPALANCHOK,Mahabharat Gaunpalika,mahabharat,38.22,18.75,56.97,KABHREPALANCHOK_Mahabharat
+KABHREPALANCHOK,Khanikhola Gaunpalika,khanikhola,23.44,13.43,36.870000000000005,KABHREPALANCHOK_Khanikhola
+RAMECHHAP,Umakunda Gaunpalika,umakunda,32.8,17.38,50.17999999999999,RAMECHHAP_Umakunda
+RAMECHHAP,Gokulganga Gaunpalika,gokulganga,27.85,15.93,43.78,RAMECHHAP_Gokulganga
+RAMECHHAP,Likhu Tamakoshi Gaunpalika,likhutamakoshi,49.57,15.12,64.69,RAMECHHAP_Likhu Tamakoshi
+RAMECHHAP,Ramechhap Municipality,ramechhap,42.36,17.9,60.26,RAMECHHAP_Ramechhap
+RAMECHHAP,Manthali  Municipality,manthali,42.76,11.97,54.73,RAMECHHAP_Manthali
+RAMECHHAP,Khandadevi Gaunpalika,khandadevi,53.81,15.25,69.06,RAMECHHAP_Khadadevi
+RAMECHHAP,Doramba Gaunpalika,doramba,47.02,17.96,64.98,RAMECHHAP_Doramba
+RAMECHHAP,Sunapati Gaunpalika,sunapati,51.04,20.06,71.1,RAMECHHAP_Sunapati
+SINDHULI,Dudhouli Municipality,dudhouli,19.86,16.97,36.83,SINDHULI_Dudhouli
+SINDHULI,Phikkal Gaunpalika,phikkal,24.83,11.73,36.56,SINDHULI_Phikkal
+SINDHULI,Tinpatan Gaunpalika,tinpatan,27.47,14.94,42.41,SINDHULI_Tinpatan
+SINDHULI,Golanjor Gaunpalika,golanjor,34.81,8.48,43.290000000000006,SINDHULI_Golanjor
+SINDHULI,Kamalamai Municipality,kamalamai,26.2,17,43.2,SINDHULI_Kamalamai
+SINDHULI,Sunkoshi Gaunpalika,sunkoshi,43.85,13.56,57.410000000000004,SINDHULI_Sunkoshi
+SINDHULI,Ghyanglekha Gaunpalika,ghyanglekha,33.12,22.91,56.03,SINDHULI_Ghanglekh
+SINDHULI,Marin Gaunpalika,marin,21.72,19.32,41.04,SINDHULI_Marin
+SINDHULI,Hariharpurgaghi Gaunpalika,hariharpurgaghi,29.61,18.75,48.36,SINDHULI_Hariharpurgadhi
+MAKAWANPUR,Indrasarowar Gaunpalika,indrasarowar,30.8,13.93,44.730000000000004,MAKAWANPUR_Indrasarowar
+MAKAWANPUR,Thaha Municipality,thaha,27.51,11.48,38.99,MAKAWANPUR_Thaha
+MAKAWANPUR,Kailash Gaunpalika,kailash,21.82,9.34,31.16,MAKAWANPUR_Kailash
+MAKAWANPUR,Raksirang Gaunpalika,raksirang,11,8.19,19.189999999999998,MAKAWANPUR_Raksirang
+MAKAWANPUR,Manahari Gaunpalika,manahari,12.24,17.44,29.68,MAKAWANPUR_Manahari
+MAKAWANPUR,Hetauda Sub-Metropolitian City,hetauda,11.44,16.08,27.519999999999996,MAKAWANPUR_Hetauda
+MAKAWANPUR,Bhimphedi Gaunpalika,bhimphedi,16.68,11.23,27.91,MAKAWANPUR_Bhimphedi
+MAKAWANPUR,Makawanpurgadhi Gaunpalika,makawanpurgadhi,13.43,11.62,25.049999999999997,MAKAWANPUR_Makawanpurgadhi
+MAKAWANPUR,Bakaiya Gaunpalika,bakaiya,26.53,19.99,46.519999999999996,MAKAWANPUR_Bakaiya
+MAKAWANPUR,Bagmati Gaunpalika,bagmati,24.1,17.85,41.95,MAKAWANPUR_Bagmati
+CHITAWAN,Rapti Municipality,rapti,8.29,26.3,34.59,CHITAWAN_Rapti
+CHITAWAN,Kalika Municipality,kalika,8.48,20.71,29.19,CHITAWAN_Kalika
+CHITAWAN,Ichchha Kamana Gaunpalika,ichchhakamana,15.28,11.06,26.34,CHITAWAN_Ichchhyakamana
+CHITAWAN,Bharatpur Metropolitian City,bharatpur,10.11,27.13,37.239999999999995,CHITAWAN_Bharatpur
+CHITAWAN,Ratnanagar Municipality,ratnanagar,10.19,27.34,37.53,CHITAWAN_Ratnanagar
+CHITAWAN,Khairahani Municipality,khairahani,10.42,28.5,38.92,CHITAWAN_Khairahani
+CHITAWAN,Madi Municipality,madi,21.16,26.04,47.2,CHITAWAN_Madi
+GORKHA,Chumanubri Gaunpalika,chumanubri,51.79,20.5,72.28999999999999,GORKHA_Chum Nubri
+GORKHA,Ajirkot Gaunpalika,ajirkot,33.43,22.92,56.35,GORKHA_Ajirkot
+GORKHA,Barpak Sulikot Gaunpalika,barpaksulikot,38.29,25.27,63.56,GORKHA_Sulikot
+GORKHA,Dharche Gaunpalika,dharche,21.38,20.69,42.07,GORKHA_Dharche
+GORKHA,Aarughat Gaunpalika,aarughat,35.96,20.19,56.150000000000006,GORKHA_Aarughat
+GORKHA,Bhimsenthapa Gaunpalika,bhimsenthapa,52.19,25.29,77.47999999999999,GORKHA_Bhimsen
+GORKHA,Siranchowk Gaunpalika,siranchowk,48.27,24.76,73.03,GORKHA_Siranchok
+GORKHA,Palungtar Municipality,palungtar,34.84,26.63,61.47,GORKHA_Palungtar
+GORKHA,Gorkha Municipality,gorkha,28.18,24.24,52.42,GORKHA_Gorkha
+GORKHA,Shahid Lakhan Gaunpalika,shahidlakhan,48.63,30.16,78.79,GORKHA_Sahid Lakhan
+GORKHA,Gandaki Gaunpalika,gandaki,35.57,18.68,54.25,GORKHA_Gandaki
+MANANG,Narpa Bhumi Gaunpalika,narpabhumi,58.73,27.78,86.50999999999999,MANANG_Narphu
+MANANG,Manang Ngisyang Gaunpalika,manangngisyang,21.21,11.94,33.15,MANANG_Neshyang
+MANANG,Chame Gaunpalika,chame,23.91,7.46,31.37,MANANG_Chame
+MANANG,Nason Gaunpalika,nason,39.07,16.99,56.06,MANANG_Nashong
+MUSTANG,Lo Ghekar Damodarkunda Gaunpalika,loghekardamodarkunda,62.61,43.12,105.72999999999999,MUSTANG_Dalome
+MUSTANG,Gharpajhong Gaunpalika,gharpajhong,25.82,12.16,37.980000000000004,MUSTANG_Gharapjhong
+MUSTANG,Varagung Muktichhetra Gaunpalika,varagungmuktichhetra,50.62,21.85,72.47,MUSTANG_Barhagaun Muktikhsetra
+MUSTANG,Lomanthang Gaunpalika,lomanthang,45.9,41.39,87.28999999999999,MUSTANG_Lomanthang
+MUSTANG,Thasang Gaunpalika,thasang,12.86,8.65,21.509999999999998,MUSTANG_Thasang
+MYAGDI,Annapurna Gaunpalika,annapurna,17.89,24.22,42.11,MYAGDI_Annapurna
+MYAGDI,Raghuganga Gaunpalika,raghuganga,26.44,29.14,55.58,MYAGDI_Raghuganga
+MYAGDI,Dhawalagiri Gaunpalika,dhawalagiri,24.4,24.65,49.05,MYAGDI_Dhaulagiri
+MYAGDI,Malika Gaunpalika,malika,27.15,30.48,57.629999999999995,MYAGDI_Malika
+MYAGDI,Mangala Gaunpalika,mangala,25.21,33.5,58.71,MYAGDI_Mangala
+MYAGDI,Beni Municipality,beni,14.92,29.41,44.33,MYAGDI_Beni
+KASKI,Madi Gaunpalika,madi,21.81,28.09,49.9,KASKI_Madi
+KASKI,Machhapuchchhre Gaunpalika,machhapuchchhre,16.97,26.09,43.06,KASKI_Machhapuchchhre
+KASKI,Annapurna Gaunpalika,annapurna,19.06,28.29,47.349999999999994,KASKI_Annapurna
+KASKI,Pokhara Metropolitian City,pokhara,7.65,28.56,36.21,KASKI_Pokhara Lekhnath
+KASKI,Rupa Gaunpalika,rupa,14.82,25.23,40.05,KASKI_Rupa
+LAMJUNG,Dordi Gaunpalika,dordi,33.24,28.03,61.27,LAMJUNG_Dordi
+LAMJUNG,Marshyangdi Gaunpalika,marshyangdi,27.78,29.78,57.56,LAMJUNG_Marsyangdi
+LAMJUNG,Kwhola Sothar Gaunpalika,kwholasothar,35.33,30.45,65.78,LAMJUNG_Kwholasothar
+LAMJUNG,Madhya Nepal Municipality,madhyanepal,29.63,32.75,62.379999999999995,LAMJUNG_MadhyaNepal
+LAMJUNG,Bensishahar Municipality,bensishahar,22.33,29.78,52.11,LAMJUNG_Besishahar
+LAMJUNG,Sundarbazar Municipality,sundarbazar,24.46,28.04,52.5,LAMJUNG_Sundarbazar
+LAMJUNG,Rainas Municipality,rainas,33.56,28.14,61.7,LAMJUNG_Rainas
+LAMJUNG,Dudhapokhari Gaunpalika,dudhapokhari,39.65,30.17,69.82,LAMJUNG_Dudhpokhari
+TANAHU,Bhanu Municipality,bhanu,32.48,30.67,63.15,TANAHU_Bhanu
+TANAHU,Byas Municipality,byas,20.9,34.51,55.41,TANAHU_Byas
+TANAHU,Myagde Gaunpalika,myagde,13.35,33.08,46.43,TANAHU_Myagde
+TANAHU,Shuklagandaki Municipality,shuklagandaki,14.87,36.3,51.169999999999995,TANAHU_Shuklagandaki
+TANAHU,Bhimad Municipality,bhimad,21.86,36.68,58.54,TANAHU_Bhimad
+TANAHU,Ghiring Gaunpalika,ghiring,24.35,37.06,61.410000000000004,TANAHU_Ghiring
+TANAHU,Rhishing Gaunpalika,rhishing,40.18,34.42,74.6,TANAHU_Rhishing
+TANAHU,Devghat Gaunpalika,devghat,27.36,19.89,47.25,TANAHU_Devghat
+TANAHU,Bandipur Gaunpalika,bandipur,33.97,27.04,61.01,TANAHU_Bandipur
+TANAHU,Aanbu Khaireni Gaunpalika,aanbukhaireni,25.96,25.52,51.480000000000004,TANAHU_Anbukhaireni
+NAWALPARASI_E,Gaidakot Municipality,gaidakot,9.15,34.26,43.41,NAWALPARASI_E_Gaidakot
+NAWALPARASI_E,Bulingtar Gaunpalika,bulingtar,30.31,30.92,61.230000000000004,NAWALPARASI_E_Bulingtar
+NAWALPARASI_E,Baudikali Gaunpalika,baudikali,30.79,37.18,67.97,NAWALPARASI_E_Bungdikali
+NAWALPARASI_E,Hupsekot Gaunpalika,hupsekot,16.46,42.63,59.09,NAWALPARASI_E_Hupsekot
+NAWALPARASI_E,Devchuli Municipality,devchuli,10.74,34.24,44.980000000000004,NAWALPARASI_E_Devchuli
+NAWALPARASI_E,Kawasoti Municipality,kawasoti,11.05,35.09,46.14,NAWALPARASI_E_Kawasoti
+NAWALPARASI_E,Madhya Bindu Municipality,madhyabindu,13.34,38.88,52.22,NAWALPARASI_E_Madhyabindu
+NAWALPARASI_E,Binayi Tribeni Gaunpalika,binayitribeni,11.99,33.36,45.35,NAWALPARASI_E_Binayee Tribeni
+SYANGJA,Putalibazar Municipality,putalibazar,24.91,32.78,57.69,SYANGJA_Putalibazar
+SYANGJA,Phedikhola Gaunpalika,phedikhola,31.15,34.25,65.4,SYANGJA_Phedikhola
+SYANGJA,Aandhikhola Gaunpalika,aandhikhola,45.99,33.62,79.61,SYANGJA_Aandhikhola
+SYANGJA,Arjun Choupari Gaunpalika,arjunchoupari,30.33,34.56,64.89,SYANGJA_Arjunchaupari
+SYANGJA,Bhirkot Municipality,bhirkot,24.23,40.61,64.84,SYANGJA_Bhirkot
+SYANGJA,Biruwa Gaunpalika,biruwa,39.96,37.08,77.03999999999999,SYANGJA_Biruwa
+SYANGJA,Harinas Gaunpalika,harinas,36.85,41.09,77.94,SYANGJA_Harinas
+SYANGJA,Chapakot Municipality,chapakot,24.19,40.67,64.86,SYANGJA_Chapakot
+SYANGJA,Walling Municipality,walling,18.5,38.21,56.71,SYANGJA_Waling
+SYANGJA,Galyang Municipality,galyang,29.98,38.06,68.04,SYANGJA_Galyang
+SYANGJA,Kaligandaki Gaunpalika,kaligandaki,33.68,36.71,70.39,SYANGJA_Kaligandagi
+PARBAT,Modi Gaunpalika,modi,32.61,31.2,63.81,PARBAT_Modi
+PARBAT,Jaljala Gaunpalika,jaljala,15.95,29.78,45.730000000000004,PARBAT_Jaljala
+PARBAT,Kushma Municipality,kushma,25.21,28.37,53.58,PARBAT_Kushma
+PARBAT,Phalebas Municipality,phalebas,38.64,34.6,73.24000000000001,PARBAT_Phalebas
+PARBAT,Mahashila Gaunpalika,mahashila,33.11,36.61,69.72,PARBAT_Mahashila
+PARBAT,Bihadi Gaunpalika,bihadi,33.68,41.42,75.1,PARBAT_Bihadi
+PARBAT,Paiyu Gaunpalika,paiyu,26.41,40.85,67.26,PARBAT_Painyu
+BAGLUNG,Baglung Municipality,baglung,21.74,31.76,53.5,BAGLUNG_Baglung
+BAGLUNG,Kathekhola Gaunpalika,kathekhola,22.11,41.34,63.45,BAGLUNG_Kanthekhola
+BAGLUNG,Tarakhola Gaunpalika,tarakhola,20.8,33.63,54.43000000000001,BAGLUNG_Tara Khola
+BAGLUNG,Tamankhola Gaunpalika,tamankhola,18.04,30.14,48.18,BAGLUNG_Taman Khola
+BAGLUNG,Dhorpatan Municipality,dhorpatan,9.07,32.2,41.27,BAGLUNG_Dhorpatan
+BAGLUNG,Nisikhola Gaunpalika,nisikhola,15.4,33.49,48.89,BAGLUNG_Nisikhola
+BAGLUNG,Badigad Gaunpalika,badigad,23.56,37.91,61.47,BAGLUNG_Badigad
+BAGLUNG,Galkot Municipality,galkot,18.98,41.83,60.81,BAGLUNG_Galkot
+BAGLUNG,Bareng Gaunpalika,bareng,17.5,41.13,58.63,BAGLUNG_Bareng
+BAGLUNG,Jaimuni Municipality,jaimuni,29.5,37.71,67.21000000000001,BAGLUNG_Jaimuni
+DOLPA,Dolpo Buddha Gaunpalika,dolpobuddha,19.89,8.66,28.55,DOLPA_Dolpo Buddha
+DOLPA,Shey Phoksundo Gaunpalika,sheyphoksundo,16.03,8.36,24.39,DOLPA_Shey Phoksundo
+DOLPA,Jagadulla Gaunpalika,jagadulla,21.13,7.15,28.28,DOLPA_Jagadulla
+DOLPA,Mudkechula Gaunpalika,mudkechula,10,2.61,12.61,DOLPA_Mudkechula
+DOLPA,Tripurasundari Municipality,tripurasundari,5.72,1.07,6.79,DOLPA_Tripurasundari
+DOLPA,Thulibheri Municipality,thulibheri,10.01,3.31,13.32,DOLPA_Thuli Bheri
+DOLPA,Kaike Gaunpalika,kaike,14.96,2.29,17.25,DOLPA_Kaike
+DOLPA,Chharka Tangsong Gaunpalika,chharkatangsong,5.94,1.56,7.5,DOLPA_Chharka Tangsong
+MUGU,Mugumakarmarog Gaunpalika,mugumakarmarog,27.55,12.46,40.010000000000005,MUGU_Mugum Karmarong
+MUGU,Chhayanath Rara Municipality,chhayanathrara,11.01,3.84,14.85,MUGU_Chhayanath Rara
+MUGU,Soru Gaunpalika,soru,18.4,4.65,23.049999999999997,MUGU_Soru
+MUGU,Khatyad Gaunpalika,khatyad,22.58,7.06,29.639999999999997,MUGU_Khatyad
+HUMLA,Chankheli Gaunpalika,chankheli,22.46,1.42,23.880000000000003,HUMLA_Chankheli
+HUMLA,Kharpunath Gaunpalika,kharpunath,29.92,2.92,32.84,HUMLA_Kharpunath
+HUMLA,Simkot Gaunpalika,simkot,38.24,6.35,44.59,HUMLA_Simkot
+HUMLA,Namkha Gaunpalika,namkha,56.54,17.79,74.33,HUMLA_Namkha
+HUMLA,Sarkegad Gaunpalika,sarkegad,34.92,3.17,38.09,HUMLA_Sarkegad
+HUMLA,Adanchuli Gaunpalika,adanchuli,27.91,2.57,30.48,HUMLA_Adanchuli
+HUMLA,Tanjakot Gaunpalika,tanjakot,32.82,2.07,34.89,HUMLA_Tanjakot
+JUMLA,Patarasi Gaunpalika,patarasi,10.68,9.87,20.549999999999997,JUMLA_Patrasi
+JUMLA,Kanaka Sundari Gaunpalika,kanakasundari,20.81,4.1,24.909999999999997,JUMLA_Kanakasundari
+JUMLA,Sinja Gaunpalika,sinja,6.58,1.27,7.85,JUMLA_Sinja
+JUMLA,Chandannath Municipality,chandannath,23.18,5.2,28.38,JUMLA_Chandannath
+JUMLA,Guthichaur Gaunpalika,guthichaur,12.97,3.52,16.490000000000002,JUMLA_Guthichaur
+JUMLA,Tatopani Gaunpalika,tatopani,11.36,11.93,23.29,JUMLA_Tatopani
+JUMLA,Tila Gaunpalika,tila,15.52,10.57,26.09,JUMLA_Tila
+JUMLA,Hima Gaunpalika,hima,11.86,3.49,15.35,JUMLA_Hima
+KALIKOT,Palata Gaunpalika,palata,6.28,2.22,8.5,KALIKOT_Palata
+KALIKOT,Pachal Jharana Gaunpalika,pachaljharana,7.09,3.21,10.3,KALIKOT_Pachaljharana
+KALIKOT,Raskot Municipality,raskot,20.48,12.65,33.13,KALIKOT_Raskot
+KALIKOT,Sanni Tribeni Gaunpalika,sannitribeni,24.36,9.99,34.35,KALIKOT_Sanni Tribeni
+KALIKOT,Naraharinath Gaunpalika,naraharinath,13.8,15.13,28.93,KALIKOT_Naraharinath
+KALIKOT,Khandachakra Municipality,khandachakra,8.73,6.61,15.34,KALIKOT_Khandachakra
+KALIKOT,Tilagupha Municipality,tilagupha,20.67,8.12,28.79,KALIKOT_Tilagufa
+KALIKOT,Mahawai Gaunpalika,mahawai,16.78,12.76,29.54,KALIKOT_Mahawai
+KALIKOT,Shuva Kalika Gaunpalika,shuvakalika,19.04,20.93,39.97,KALIKOT_Kalika
+DAILEKH,Naumule Gaunpalika,naumule,21,12.95,33.95,DAILEKH_Naumule
+DAILEKH,Mahabu Gaunpalika,mahabu,17.52,32.36,49.879999999999995,DAILEKH_Mahabu
+DAILEKH,Bhairabi Gaunpalika,bhairabi,15.79,32.14,47.93,DAILEKH_Bhairabi
+DAILEKH,Thantikandh Gaunpalika,thantikandh,13.1,21.02,34.12,DAILEKH_Thantikandh
+DAILEKH,Aathbis Municipality,aathbis,9.83,18.96,28.79,DAILEKH_Aathabis
+DAILEKH,Chamunda Bindrasaini Municipality,chamundabindrasaini,10.03,17.07,27.1,DAILEKH_Chamunda Bindrasaini
+DAILEKH,Dullu Municipality,dullu,16.2,31.59,47.79,DAILEKH_Dullu
+DAILEKH,Narayan Municipality,narayan,17.94,23.74,41.68,DAILEKH_Narayan
+DAILEKH,Bhagawatimai Gaunpalika,bhagawatimai,11.63,11.35,22.98,DAILEKH_Bhagawatimai
+DAILEKH,Dungeshwor Gaunpalika,dungeshwor,15.48,21.59,37.07,DAILEKH_Dungeshwor
+DAILEKH,Gurans Gaunpalika,gurans,12.82,14.58,27.4,DAILEKH_Gurans
+JAJARKOT,Barekot Gaunpalika,barekot,10.63,6.02,16.65,JAJARKOT_Barekot
+JAJARKOT,Kuse Gaunpalika,kuse,12.2,9.2,21.4,JAJARKOT_Kuse
+JAJARKOT,Junichande Gaunpalika,junichande,6.17,6.61,12.780000000000001,JAJARKOT_Junichande
+JAJARKOT,Chhedagad Municipality,chhedagad,7.42,8.48,15.9,JAJARKOT_Chhedagad
+JAJARKOT,Shivalaya Gaunpalika,shivalaya,9.52,14.86,24.38,JAJARKOT_Shiwalaya
+JAJARKOT,Bheri Malika Municipality,bherimalika,13.88,12.99,26.87,JAJARKOT_Bheri
+JAJARKOT,Nalgad Municipality,nalgad,10.66,11.48,22.14,JAJARKOT_Tribeni Nalagad
+RUKUM_W,Aathabisakot Municipality,aathabisakot,11.68,15.34,27.02,RUKUM_W_Aathbiskot
+RUKUM_W,Sanibheri Gaunpalika,sanibheri,9.18,15.68,24.86,RUKUM_W_Sani Bheri
+RUKUM_W,Banphikot Gaunpalika,banphikot,8.27,20.56,28.83,RUKUM_W_Banfikot
+RUKUM_W,Musikot Municipality,musikot,19.1,24.24,43.34,RUKUM_W_Musikot
+RUKUM_W,Tribeni Gaunpalika,tribeni,13.28,24.61,37.89,RUKUM_W_Tribeni
+RUKUM_W,Chaurjahari Municipality,chaurjahari,13.25,16.5,29.75,RUKUM_W_Chaurjahari
+SALYAN,Darma Gaunpalika,darma,10.13,19.7,29.83,SALYAN_Darma
+SALYAN,Kumakh Gaunpalika,kumakh,9.71,19.87,29.580000000000002,SALYAN_Kumakhmalika
+SALYAN,Banagad Kupinde Municipality,banagadkupinde,7.66,27.14,34.8,SALYAN_Bangad Kupinde
+SALYAN,Siddha Kumakh Gaunpalika,siddhakumakh,10.11,27.33,37.44,SALYAN_Dhorchaur
+SALYAN,Bagachour Municipality,bagachour,12.52,20.54,33.06,SALYAN_Bagchaur
+SALYAN,Chhatreshwori Gaunpalika,chhatreshwori,15.74,30.4,46.14,SALYAN_Chhatreshwori
+SALYAN,Sharada Municipality,sharada,12.98,23.04,36.019999999999996,SALYAN_Sharada
+SALYAN,Kalimati Gaunpalika,kalimati,9.43,22.16,31.59,SALYAN_Kalimati
+SALYAN,Tribeni Gaunpalika,tribeni,9.56,24.89,34.45,SALYAN_Tribeni
+SALYAN,Kapurkot Gaunpalika,kapurkot,8.96,19.73,28.69,SALYAN_Kapurkot
+SURKHET,Simta Gaunpalika,simta,16.88,44.33,61.209999999999994,SURKHET_Simta
+SURKHET,Chingad Gaunpalika,chingad,19.14,32.48,51.62,SURKHET_Chingad
+SURKHET,Lekabeshi Municipality,lekabeshi,16.53,24.39,40.92,SURKHET_Lekbeshi
+SURKHET,Gurbhakot Municipality,gurbhakot,14.62,26.64,41.26,SURKHET_Gurbhakot
+SURKHET,Bheriganga Municipality,bheriganga,15.51,27.46,42.97,SURKHET_Bheriganga
+SURKHET,Birendranagar Municipality,birendranagar,14.27,11.78,26.049999999999997,SURKHET_Birendranagar
+SURKHET,Barahatal Gaunpalika,barahatal,20.8,20.67,41.47,SURKHET_Barahtal
+SURKHET,Panchapuri Municipality,panchapuri,9.69,24.39,34.08,SURKHET_Panchpuri
+SURKHET,Chaukune Gaunpalika,chaukune,9.09,21.66,30.75,SURKHET_Chaukune
+TAPLEJUNG,Phaktanlung Gaunpalika,phaktanlung,9.71,12.54,22.25,TAPLEJUNG_Phaktanglung
+TAPLEJUNG,Mikwakhola Gaunpalika,mikwakhola,18.1,20.16,38.260000000000005,TAPLEJUNG_Mikwakhola
+TAPLEJUNG,Meringden Gaunpalika,meringden,8.79,16.68,25.47,TAPLEJUNG_Meringden
+TAPLEJUNG,Maiwakhola Gaunpalika,maiwakhola,12.67,14.94,27.61,TAPLEJUNG_Maiwakhola
+TAPLEJUNG,Aatharai Tribeni Gaunpalika,aatharaitribeni,19.9,17.1,37,TAPLEJUNG_Aathrai Tribeni
+TAPLEJUNG,Phungling Municipality,phungling,10.08,18.9,28.979999999999997,TAPLEJUNG_Phungling
+TAPLEJUNG,Pathivara Yangwarak Gaunpalika,pathivarayangwarak,15.27,22.03,37.3,TAPLEJUNG_Pathibhara Yangwarak
+TAPLEJUNG,Sirijanga Gaunpalika,sirijanga,14.56,17.05,31.61,TAPLEJUNG_Sirijangha
+TAPLEJUNG,Sidingba Gaunpalika,sidingba,14.82,16.03,30.85,TAPLEJUNG_Sidingba
+SANKHUWASABHA,Bhotkhola Gaunpalika,bhotkhola,28.38,6.53,34.91,SANKHUWASABHA_Bhotkhola
+SANKHUWASABHA,Makalu Gaunpalika,makalu,22.27,7.08,29.35,SANKHUWASABHA_Makalu
+SANKHUWASABHA,Silichong Gaunpalika,silichong,20.4,11.41,31.81,SANKHUWASABHA_Silichong
+SANKHUWASABHA,Chichila Gaunpalika,chichila,25.54,15.5,41.04,SANKHUWASABHA_Chichila
+SANKHUWASABHA,Sabhapokhari Gaunpalika,sabhapokhari,23.81,16.75,40.56,SANKHUWASABHA_Sabhapokhari
+SANKHUWASABHA,Khandabari Municipality,khandabari,22.19,16.24,38.43,SANKHUWASABHA_Khandbari
+SANKHUWASABHA,Panchakhapan Municipality,panchakhapan,19.2,15.3,34.5,SANKHUWASABHA_Panchakhapan
+SANKHUWASABHA,Chainapur Municipality,chainapur,19.69,21.06,40.75,SANKHUWASABHA_Chainpur
+SANKHUWASABHA,Madi Municipality,madi,19.05,22.55,41.6,SANKHUWASABHA_Madi
+SANKHUWASABHA,Dharmadevi Municipality,dharmadevi,21.38,19.39,40.769999999999996,SANKHUWASABHA_Dharmadevi
+SOLUKHUMBU,Khumbu Pasanglhamu Gaunpalika,khumbupasanglhamu,19.93,10.73,30.66,SOLUKHUMBU_Khumbupasanglahmu
+SOLUKHUMBU,Mahakulung Gaunpalika,mahakulung,22.66,6.87,29.53,SOLUKHUMBU_Mahakulung
+SOLUKHUMBU,Sotang Gaunpalika,sotang,29.27,13.59,42.86,SOLUKHUMBU_Sotang
+SOLUKHUMBU,Mapya Dudhkoshi Gaunpalika,mapyadudhkoshi,30.38,18.38,48.76,SOLUKHUMBU_Dudhkoshi
+SOLUKHUMBU,Thulung Dudhkoshi Gaunpalika,thulungdudhkoshi,24.35,14.79,39.14,SOLUKHUMBU_Thulung Dudhkoshi
+SOLUKHUMBU,Necha Salyan Gaunpalika,nechasalyan,29.21,15.38,44.59,SOLUKHUMBU_Nechasalyan
+SOLUKHUMBU,Solu Dhudhakunda Municipality,soludhudhakunda,19.19,17.17,36.36,SOLUKHUMBU_Solududhakunda
+SOLUKHUMBU,Likhu Pike Gaunpalika,likhupike,15.27,9.11,24.38,SOLUKHUMBU_Likhupike
+OKHALDHUNGA,Chishankhu Gadhi Gaunpalika,chishankhugadhi,22.33,15.01,37.339999999999996,OKHALDHUNGA_Chisankhugadhi
+OKHALDHUNGA,Siddhicharan Municipality,siddhicharan,20.71,14.44,35.15,OKHALDHUNGA_Siddhicharan
+OKHALDHUNGA,Molung Gaunpalika,molung,17.69,12.44,30.130000000000003,OKHALDHUNGA_Molung
+OKHALDHUNGA,Khiji Demba Gaunpalika,khijidemba,18.32,12.27,30.59,OKHALDHUNGA_Khijidemba
+OKHALDHUNGA,Likhu Gaunpalika,likhu,39.35,8.07,47.42,OKHALDHUNGA_Likhu
+OKHALDHUNGA,Champadevi Gaunpalika,champadevi,31.93,16.46,48.39,OKHALDHUNGA_Champadevi
+OKHALDHUNGA,Sunkoshi Gaunpalika,sunkoshi,26.42,20.86,47.28,OKHALDHUNGA_Sunkoshi
+OKHALDHUNGA,Manebhanjyang Gaunpalika,manebhanjyang,29.63,24.45,54.08,OKHALDHUNGA_Manebhanjyang
+KHOTANG,Kepilasgadhi Gaunpalika,kepilasgadhi,26.91,19.23,46.14,KHOTANG_Kepilasagadhi
+KHOTANG,Aiselukharka Gaunpalika,aiselukharka,30.19,19.4,49.59,KHOTANG_Ainselukhark
+KHOTANG,Rawa Besi Gaunpalika,rawabesi,29.13,22.25,51.379999999999995,KHOTANG_Rawa Besi
+KHOTANG,Halesi Tuwachung Municipality,halesituwachung,29.73,21.03,50.760000000000005,KHOTANG_Halesi Tuwachung
+KHOTANG,Diktel Rupakot Majhuwagadhi Municipality,diktelrupakotmajhuwagadhi,22.22,23.39,45.61,KHOTANG_Rupakot Majhuwagadhi
+KHOTANG,Sakela Gaunpalika,sakela,26.53,21.27,47.8,KHOTANG_Sakela
+KHOTANG,Diprung Chuichumma Gaunpalika,diprungchuichumma,28.6,21.81,50.41,KHOTANG_Diprung
+KHOTANG,Khotehang Gaunpalika,khotehang,28.34,19.66,48,KHOTANG_Khotehang
+KHOTANG,Jante Dhunga Gaunpalika,jantedhunga,30.21,21.26,51.47,KHOTANG_Jantedhunga
+KHOTANG,Baraha Pokhari Gaunpalika,barahapokhari,23.4,18.07,41.47,KHOTANG_Barahapokhari
+BHOJPUR,Shadananda Municipality,shadananda,22.23,15.81,38.04,BHOJPUR_Shadananda
+BHOJPUR,Salpa Silichho Gaunpalika,salpasilichho,24.12,18.15,42.269999999999996,BHOJPUR_Salpasilichho
+BHOJPUR,Temkemaiyum Gaunpalika,temkemaiyum,27.04,18.76,45.8,BHOJPUR_Tyamkemaiyung
+BHOJPUR,Bhojpur Municipality,bhojpur,19.56,18.36,37.92,BHOJPUR_Bhojpur
+BHOJPUR,Arun Gaunpalika,arun,24.17,20.97,45.14,BHOJPUR_Arun
+BHOJPUR,Pauwa Dunma Gaunpalika,pauwadunma,23.14,23.76,46.900000000000006,BHOJPUR_Pauwadungma
+BHOJPUR,Ramprasad Rai Gaunpalika,ramprasadrai,21.78,17.98,39.760000000000005,BHOJPUR_Ramprasad Rai
+BHOJPUR,Hatuwagadhi Gaunpalika,hatuwagadhi,24.22,20.23,44.45,BHOJPUR_Hatuwagadhi
+BHOJPUR,Aamchowk Gaunpalika,aamchowk,28,18.34,46.34,BHOJPUR_Aamchowk
+DHANKUTA,Mahalaxmi Municipality,mahalaxmi,21.49,18.55,40.04,DHANKUTA_Mahalaxmi
+DHANKUTA,Pakhribas Municipality,pakhribas,22.27,22.44,44.71,DHANKUTA_Pakhribas
+DHANKUTA,Chhathar Jorpati Gaunpalika,chhatharjorpati,21.91,20.3,42.21,DHANKUTA_Chhathar Jorpati
+DHANKUTA,Dhankuta Municipality,dhankuta,18.85,20.51,39.36,DHANKUTA_Dhankuta
+DHANKUTA,Shahidbhumi Gaunpalika,shahidbhumi,27.26,20.71,47.97,DHANKUTA_Shahidbhumi
+DHANKUTA,Sangurigadhi Gaunpalika,sangurigadhi,16.98,21.86,38.84,DHANKUTA_Sangurigadhi
+DHANKUTA,Chaubise Gaunpalika,chaubise,18.55,25.18,43.730000000000004,DHANKUTA_Chaubise
+TERHATHUM,Aatharai Gaunpalika,aatharai,17.54,20.33,37.87,TERHATHUM_Aathrai
+TERHATHUM,Phedap Gaunpalika,phedap,14.15,21,35.15,TERHATHUM_Phedap
+TERHATHUM,Menchhayayem Gaunpalika,menchhayayem,23.19,20.67,43.86,TERHATHUM_Menchayam
+TERHATHUM,Myanglung Municipality,myanglung,16.32,23.89,40.21,TERHATHUM_Myanglung
+TERHATHUM,Laligurans Municipality,laligurans,19.74,21.12,40.86,TERHATHUM_Laligurans
+TERHATHUM,Chhathar Gaunpalika,chhathar,18.35,20.48,38.83,TERHATHUM_Chhathar
+PANCHTHAR,Yangbarak Gaunpalika,yangbarak,20.12,21.06,41.18,PANCHTHAR_Yangwarak
+PANCHTHAR,Hilihan Gaunpalika,hilihan,16.33,22.99,39.31999999999999,PANCHTHAR_Hilihang
+PANCHTHAR,Falelung Gaunpalika,falelung,17.88,22.52,40.4,PANCHTHAR_Falelung
+PANCHTHAR,Phidim Municipality,phidim,15.91,21.37,37.28,PANCHTHAR_Phidim
+PANCHTHAR,Falgunanda Gaunpalika,falgunanda,19.65,22.19,41.84,PANCHTHAR_Falgunanda
+PANCHTHAR,Kummayak Gaunpalika,kummayak,20.17,23.65,43.82,PANCHTHAR_Kummayak
+PANCHTHAR,Tumbewa Gaunpalika,tumbewa,17.36,22.1,39.46,PANCHTHAR_Tumbewa
+PANCHTHAR,Miklajung Gaunpalika,miklajung,21.85,23.8,45.650000000000006,PANCHTHAR_Miklajung
+ILAM,Mai Jogmai Gaunpalika,maijogmai,16.17,16.98,33.150000000000006,ILAM_Maijogmai
+ILAM,Sandakpur Gaunpalika,sandakpur,15.05,19.74,34.79,ILAM_Sandakpur
+ILAM,Illam Municipality,illam,12.21,19.8,32.010000000000005,ILAM_Illam
+ILAM,Deumai Municipality,deumai,13.22,18.8,32.02,ILAM_Deumai
+ILAM,Fakfokathum Gaunpalika,fakfokathum,16.23,18.91,35.14,ILAM_Fakphokthum
+ILAM,Mangsebung Gaunpalika,mangsebung,11.98,20.21,32.19,ILAM_Mangsebung
+ILAM,Chulachuli Gaunpalika,chulachuli,7.7,30.73,38.43,ILAM_Chulachuli
+ILAM,Mai Municipality,mai,17.65,27.01,44.66,ILAM_Mai
+ILAM,Suryodaya Municipality,suryodaya,12.92,18.44,31.36,ILAM_Suryodaya
+ILAM,Rong Gaunpalika,rong,19.29,21.73,41.019999999999996,ILAM_Rong
+JHAPA,Mechinagar Municipality,mechinagar,7.76,28.52,36.28,JHAPA_Mechinagar
+JHAPA,Buddhashanti Gaunpalika,buddhashanti,10.31,30.68,40.99,JHAPA_Buddhashanti
+JHAPA,Arjundhara Municipality,arjundhara,9.86,27.6,37.46,JHAPA_Arjundhara
+JHAPA,Kankai Municipality,kankai,6.44,30.99,37.43,JHAPA_Kankai
+JHAPA,Shivasatakshi Municipality,shivasatakshi,10.61,34.71,45.32,JHAPA_Shivasataxi
+JHAPA,Kamal Gaunpalika,kamal,10.47,31.02,41.49,JHAPA_Kamal
+JHAPA,Damak Municipality,damak,8.1,27.57,35.67,JHAPA_Damak
+JHAPA,Gauradaha Municipality,gauradaha,12.55,28.11,40.66,JHAPA_Gauradhaha
+JHAPA,Gauriganj Gaunpalika,gauriganj,6.47,26.08,32.55,JHAPA_Gauriganj
+JHAPA,Jhapa Gaunpalika,jhapa,6.64,27.74,34.379999999999995,JHAPA_Jhapa
+JHAPA,Barhadashi Gaunpalika,barhadashi,8.26,30.64,38.9,JHAPA_Barhadashi
+JHAPA,Birtamod Municipality,birtamod,7.12,22.78,29.900000000000002,JHAPA_Birtamod
+JHAPA,Haldibari Gaunpalika,haldibari,8.52,31.99,40.51,JHAPA_Haldibari
+JHAPA,Bhadrapur Municipality,bhadrapur,9.34,27.54,36.879999999999995,JHAPA_Bhadrapur
+JHAPA,Kachanakawal Gaunpalika,kachanakawal,8.15,29.32,37.47,JHAPA_Kachankawal
+MORANG,Miklajung Gaunpalika,miklajung,8.88,32.71,41.59,MORANG_Miklajung
+MORANG,Letang Municipality,letang,10.93,30.11,41.04,MORANG_Letang
+MORANG,Kerabari Gaunpalika,kerabari,9.16,30.4,39.56,MORANG_Kerabari
+MORANG,Sundarharaicha Municipality,sundarharaicha,9.8,27.48,37.28,MORANG_Sundarharaicha
+MORANG,Belbari Municipality,belbari,10.29,30.78,41.07,MORANG_Belbari
+MORANG,Kanepokhari Gaunpalika,kanepokhari,14.81,31.9,46.71,MORANG_Kanepokhari
+MORANG,Pathari Shanishchare Municipality,patharishanishchare,11.12,34.66,45.779999999999994,MORANG_Patahrishanishchare
+MORANG,Urlabari Municipality,urlabari,7.18,33.48,40.66,MORANG_Uralabari
+MORANG,Ratuwamai Municipality,ratuwamai,10.63,28.61,39.24,MORANG_Ratuwamai
+MORANG,Sunwarshi Municipality,sunwarshi,4.42,23.01,27.43,MORANG_Sunwarshi
+MORANG,Rangeli Municipality,rangeli,9.06,18.82,27.880000000000003,MORANG_Rangeli
+MORANG,Gramthan Gaunpalika,gramthan,8.96,11.79,20.75,MORANG_Gramthan
+MORANG,Budhiganga Gaunpalika,budhiganga,5.28,11.57,16.85,MORANG_Budhiganga
+MORANG,Biratnagar Metropolitian City,biratnagar,7.88,11.56,19.44,MORANG_Biratnagar
+MORANG,Katahari Gaunpalika,katahari,3.83,9.5,13.33,MORANG_Katahari
+MORANG,Dhanapalthan Gaunpalika,dhanapalthan,4.88,18.85,23.73,MORANG_Dhanpalthan
+MORANG,Jahada Gaunpalika,jahada,2.16,10.53,12.69,MORANG_Jahada
+SUNSARI,Dharan Sub-Metropolitian City,dharan,6.79,27.87,34.660000000000004,SUNSARI_Dharan
+SUNSARI,Barahachhetra Municipality,barahachhetra,12.69,28.02,40.71,SUNSARI_Barah
+SUNSARI,Koshi Gaunpalika,koshi,3.39,18.98,22.37,SUNSARI_Koshi
+SUNSARI,Bhokraha Narsingh Gaunpalika,bhokrahanarsingh,4,24.36,28.36,SUNSARI_Bhokraha Narsingh
+SUNSARI,Ramdhuni Municipality,ramdhuni,10.67,26.05,36.72,SUNSARI_Ramdhuni
+SUNSARI,Itahari Sub-Metropolitian City,itahari,8.38,24,32.38,SUNSARI_Itahari
+SUNSARI,Duhabi Municipality,duhabi,4.44,11.43,15.870000000000001,SUNSARI_Duhabi
+SUNSARI,Gadhi Gaunpalika,gadhi,6.98,11.68,18.66,SUNSARI_Gadhi
+SUNSARI,Inaruwa Municipality,inaruwa,7.82,20.17,27.990000000000002,SUNSARI_Inaruwa
+SUNSARI,Harinagar Gaunpalika,harinagar,3.85,26.86,30.71,SUNSARI_Harinagar
+SUNSARI,Dewangunj Gaunpalika,dewangunj,4.34,18.22,22.56,SUNSARI_Dewanganj
+SUNSARI,Barju Gaunpalika,barju,4.91,8.66,13.57,SUNSARI_Barju
+UDAYAPUR,Belaka Municipality,belaka,17.49,24.38,41.87,UDAYAPUR_Belaka
+UDAYAPUR,Chaudandigadhi Municipality,chaudandigadhi,22.36,25.51,47.870000000000005,UDAYAPUR_Chaudandigadhi
+UDAYAPUR,Triyuga Municipality,triyuga,19.36,23.67,43.03,UDAYAPUR_Triyuga
+UDAYAPUR,Rautamai Gaunpalika,rautamai,25.68,18.39,44.07,UDAYAPUR_Rautamai
+UDAYAPUR,Limchunbung Gaunpalika,limchunbung,32.38,21.46,53.84,UDAYAPUR_Sunkoshi
+UDAYAPUR,Tapli Gaunpalika,tapli,24.25,12.72,36.97,UDAYAPUR_Tapli
+UDAYAPUR,Katari Municipality,katari,20.96,17.93,38.89,UDAYAPUR_Katari
+UDAYAPUR,Udayapurgadhi Gaunpalika,udayapurgadhi,29.13,15.12,44.25,UDAYAPUR_Udayapurgadhi
+RUKUM_E,Putha Uttanganga Gaunpalika,puthauttanganga,9.2,13.07,22.27,RUKUM_E_Putha Uttarganga
+RUKUM_E,Sisne Gaunpalika,sisne,10.33,22.35,32.68,RUKUM_E_Sisne
+RUKUM_E,Bhoome Gaunpalika,bhoome,10.92,23.75,34.67,RUKUM_E_Bhume
+ROLPA,Sunchhahari Gaunpalika,sunchhahari,25.93,13.3,39.230000000000004,ROLPA_Sunchhahari
+ROLPA,Thawang Gaunpalika,thawang,18.82,19.29,38.11,ROLPA_Thawang
+ROLPA,Pariwartan Gaunpalika,pariwartan,16.89,35.33,52.22,ROLPA_Duikholi
+ROLPA,Gangadev Gaunpalika,gangadev,13.87,35.28,49.15,ROLPA_Sukidaha
+ROLPA,Madi Gaunpalika,madi,12.82,28.04,40.86,ROLPA_Madi
+ROLPA,Tribeni Gaunpalika,tribeni,14.77,24.66,39.43,ROLPA_Tribeni
+ROLPA,Rolpa Municipality,rolpa,12.64,27.01,39.650000000000006,ROLPA_Rolpa
+ROLPA,Runtigadhi Gaunpalika,runtigadhi,9.62,22.51,32.13,ROLPA_Runtigadi
+ROLPA,Sunil Smriti Gaunpalika,sunilsmriti,13.2,36.74,49.94,ROLPA_Suwarnabati
+ROLPA,Lungri Gaunpalika,lungri,14.02,36.88,50.900000000000006,ROLPA_Lungri
+PYUTHAN,Gaumukhi Gaunpalika,gaumukhi,16.73,35.39,52.120000000000005,PYUTHAN_Gaumukhi
+PYUTHAN,Naubahini Gaunpalika,naubahini,14.55,31.57,46.120000000000005,PYUTHAN_Naubahini
+PYUTHAN,Jhimaruk Gaunpalika,jhimaruk,23.34,44.43,67.77,PYUTHAN_Jhimruk
+PYUTHAN,Pyuthan Municipality,pyuthan,18.49,37.63,56.120000000000005,PYUTHAN_Pyuthan
+PYUTHAN,Sworgadwari Municipality,sworgadwari,9.25,51.45,60.7,PYUTHAN_Sworgadwary
+PYUTHAN,Mandavi Gaunpalika,mandavi,14.39,42.75,57.14,PYUTHAN_Mandavi
+PYUTHAN,Mallarani Gaunpalika,mallarani,21.68,40.31,61.99,PYUTHAN_Mallarani
+PYUTHAN,Aairawati Gaunpalika,aairawati,20.32,47.75,68.07,PYUTHAN_Ayirabati
+PYUTHAN,Sarumarani Gaunpalika,sarumarani,17.4,42.24,59.64,PYUTHAN_Sarumarani
+GULMI,Kali Gandaki Gaunpalika,kaligandaki,30.38,38.62,69,GULMI_Kaligandaki
+GULMI,Satyawoti Gaunpalika,satyawoti,27.08,41.17,68.25,GULMI_Satyawati
+GULMI,Chandrakot Gaunpalika,chandrakot,24.24,45.52,69.76,GULMI_Chandrakot
+GULMI,Musikot Municipality,musikot,24.62,46.57,71.19,GULMI_Musikot
+GULMI,Isma Gaunpalika,isma,33.92,39.21,73.13,GULMI_Isma
+GULMI,Malika Gaunpalika,malika,29.19,39.67,68.86,GULMI_Malika
+GULMI,Madane Gaunpalika,madane,30.93,39.86,70.78999999999999,GULMI_Madane
+GULMI,Dhurkot Gaunpalika,dhurkot,31.16,39.26,70.42,GULMI_Dhurkot
+GULMI,Resunga Municipality,resunga,28.74,34.95,63.69,GULMI_Resunga
+GULMI,Gulmi Durbar Gaunpalika,gulmidurbar,27.79,47.93,75.72,GULMI_Gulmidarbar
+GULMI,Chhatrakot Gaunpalika,chhatrakot,27.98,44.09,72.07000000000001,GULMI_Chatrakot
+GULMI,Ruruchhetra Gaunpalika,ruruchhetra,28.65,38.16,66.81,GULMI_Ruru
+ARGHAKHANCHI,Chhatradev Gaunpalika,chhatradev,37.36,42.57,79.93,ARGHAKHANCHI_Chhatradev
+ARGHAKHANCHI,Malarani Gaunpalika,malarani,28.04,41.34,69.38,ARGHAKHANCHI_Malarani
+ARGHAKHANCHI,Bhumikasthan Municipality,bhumikasthan,25.88,50.75,76.63,ARGHAKHANCHI_Bhumekasthan
+ARGHAKHANCHI,Sandhikharka Municipality,sandhikharka,23.68,37.98,61.66,ARGHAKHANCHI_Sandhikharka
+ARGHAKHANCHI,Panini Gaunpalika,panini,33.94,41,74.94,ARGHAKHANCHI_Panini
+ARGHAKHANCHI,Shitaganga Municipality,shitaganga,21.61,40.87,62.48,ARGHAKHANCHI_Sitganga
+PALPA,Rampur Municipality,rampur,15.57,40.96,56.53,PALPA_Rampur
+PALPA,Purbakhola Gaunpalika,purbakhola,27.66,49.19,76.85,PALPA_Purbakhola
+PALPA,Rambha Gaunpalika,rambha,32.76,39.5,72.25999999999999,PALPA_Rambha
+PALPA,Baganaskali Gaunpalika,baganaskali,31.5,37.63,69.13,PALPA_Bagnaskali
+PALPA,Tansen Municipality,tansen,23.1,28.78,51.88,PALPA_Tansen
+PALPA,Ribdikot Gaunpalika,ribdikot,41.82,33.39,75.21000000000001,PALPA_Ribdikot
+PALPA,Rainadevi Chhahara Gaunpalika,rainadevichhahara,32.15,34.23,66.38,PALPA_Rainadevi Chhahara
+PALPA,Tinau Gaunpalika,tinau,24.11,24.38,48.489999999999995,PALPA_Tinau
+PALPA,Mathagadhi Gaunpalika,mathagadhi,22.19,31.82,54.010000000000005,PALPA_Mathagadhi
+PALPA,Nisdi Gaunpalika,nisdi,31.43,41.51,72.94,PALPA_Nisdi
+NAWALPARASI_W,Bardaghat Municipality,bardaghat,9.89,35.16,45.05,NAWALPARASI_W_Bardaghat
+NAWALPARASI_W,Sunawal Municipality,sunawal,8.36,35,43.36,NAWALPARASI_W_Sunwal
+NAWALPARASI_W,Ramgram Municipality,ramgram,4.57,17.11,21.68,NAWALPARASI_W_Ramgram
+NAWALPARASI_W,Palhinandan Gaunpalika,palhinandan,3.3,20.92,24.220000000000002,NAWALPARASI_W_Palhi Nandan
+NAWALPARASI_W,Sarawal Gaunpalika,sarawal,6.05,21.33,27.38,NAWALPARASI_W_Sarawal
+NAWALPARASI_W,Pratapapur Gaunpalika,pratapapur,3.2,17.57,20.77,NAWALPARASI_W_Pratappur
+NAWALPARASI_W,Susta Gaunpalika,susta,5.54,24.94,30.48,NAWALPARASI_W_Susta
+RUPANDEHI,Devdaha Municipality,devdaha,6,33.92,39.92,RUPANDEHI_Devdaha
+RUPANDEHI,Butwal Sub-Metropolitian City,butwal,8,24.22,32.22,RUPANDEHI_Butwal
+RUPANDEHI,Sainamaina Municipality,sainamaina,9.86,35,44.86,RUPANDEHI_Sainamaina
+RUPANDEHI,Kanchan Gaunpalika,kanchan,9.15,40.43,49.58,RUPANDEHI_Kanchan
+RUPANDEHI,Gaidahawa Gaunpalika,gaidahawa,2.78,20.59,23.37,RUPANDEHI_Gaidahawa
+RUPANDEHI,Suddhodhan Gaunpalika,suddhodhan,5.28,21.58,26.86,RUPANDEHI_Sudhdhodhan
+RUPANDEHI,Siyari Gaunpalika,siyari,5.14,21.03,26.17,RUPANDEHI_Siyari
+RUPANDEHI,Tilottama Municipality,tilottama,6.7,30.36,37.06,RUPANDEHI_Tillotama
+RUPANDEHI,Om Satiya Gaunpalika,omsatiya,2.18,16.16,18.34,RUPANDEHI_Omsatiya
+RUPANDEHI,Rohini Gaunpalika,rohini,2.3,14.24,16.54,RUPANDEHI_Rohini
+RUPANDEHI,Siddharthanagar Municipality,siddharthanagar,5.24,15.9,21.14,RUPANDEHI_Siddharthanagar
+RUPANDEHI,Mayadevi Gaunpalika,mayadevi,2.34,15.55,17.89,RUPANDEHI_Mayadevi
+RUPANDEHI,Lumbini Sanskritik Municipality,lumbinisanskritik,1.65,23.37,25.02,RUPANDEHI_Lumbini Sanskritik
+RUPANDEHI,Kotahimai Gaunpalika,kotahimai,1.09,15.14,16.23,RUPANDEHI_Kotahimai
+RUPANDEHI,Sammarimai Gaunpalika,sammarimai,3.53,17.21,20.740000000000002,RUPANDEHI_Sammarimai
+RUPANDEHI,Marchawari Gaunpalika,marchawari,2.24,14.84,17.08,RUPANDEHI_Marchawari
+KAPILBASTU,Banganga Municipality,banganga,12.27,31.37,43.64,KAPILBASTU_Banganga
+KAPILBASTU,Buddhabhumi Municipality,buddhabhumi,8.08,27.62,35.7,KAPILBASTU_Buddhabhumi
+KAPILBASTU,Shivaraj Municipality,shivaraj,6.18,24.38,30.56,KAPILBASTU_Shivaraj
+KAPILBASTU,Bijayanagar Gaunpalika,bijayanagar,2.48,22.17,24.650000000000002,KAPILBASTU_Bijayanagar
+KAPILBASTU,Krishnanagar Municipality,krishnanagar,3.46,17.87,21.330000000000002,KAPILBASTU_Krishnanagar
+KAPILBASTU,Maharajganj Municipality,maharajganj,1.62,16.65,18.27,KAPILBASTU_Maharajgunj
+KAPILBASTU,Kapilbastu Municipality,kapilbastu,4.4,21.64,26.04,KAPILBASTU_Kapilbastu
+KAPILBASTU,Yasodhara Gaunpalika,yasodhara,2.9,31.26,34.160000000000004,KAPILBASTU_Yashodhara
+KAPILBASTU,Mayadevi Gaunpalika,mayadevi,2.01,30.94,32.95,KAPILBASTU_Mayadevi
+KAPILBASTU,Shuddhodhan Gaunpalika,shuddhodhan,2.69,27.09,29.78,KAPILBASTU_Suddhodhan
+DANG,Bangalachuli Gaunpalika,bangalachuli,10.88,50.9,61.78,DANG_Banglachuli
+DANG,Ghorahi Sub-Metropolitian City,ghorahi,8.11,27.19,35.3,DANG_Ghorahi
+DANG,Tulsipur Sub-Metropolitian City,tulsipur,11.24,26.29,37.53,DANG_Tulsipur
+DANG,Shantinagar Gaunpalika,shantinagar,13.12,31.09,44.21,DANG_Shantinagar
+DANG,Babai Gaunpalika,babai,8.65,34.3,42.949999999999996,DANG_Babai
+DANG,Dangisharan Gaunpalika,dangisharan,12.33,25.13,37.46,DANG_Dangisharan
+DANG,Lamahi Municipality,lamahi,13,14.67,27.67,DANG_Lamahi
+DANG,Rapti Gaunpalika,rapti,14.72,21.18,35.9,DANG_Rapti
+DANG,Gadhawa Gaunpalika,gadhawa,11.42,17.86,29.28,DANG_Gadhawa
+DANG,Rajpur Gaunpalika,rajpur,6.04,18.84,24.88,DANG_Rajpur
+BANKE,Rapti Sonari Gaunpalika,raptisonari,20.51,18.94,39.45,BANKE_Rapti Sonari
+BANKE,Kohalpur Municipality,kohalpur,11.35,19.01,30.36,BANKE_Kohalpur
+BANKE,Baijanath Gaunpalika,baijanath,14.2,28.2,42.4,BANKE_Baijanath
+BANKE,Khajura Gaunpalika,khajura,6.39,31.53,37.92,BANKE_Khajura
+BANKE,Janaki Gaunpalika,janaki,1.89,9.26,11.15,BANKE_Janki
+BANKE,Nepalganj Sub-Metropolitian City,nepalganj,6.16,8.69,14.85,BANKE_Nepalgunj
+BANKE,Duduwa Gaunpalika,duduwa,4.74,11.44,16.18,BANKE_Duduwa
+BANKE,Narainapur Gaunpalika,narainapur,0.85,15.94,16.79,BANKE_Narainapur
+BARDIYA,Bansgadhi Municipality,bansgadhi,20.79,24.72,45.51,BARDIYA_Bansagadhi
+BARDIYA,Barbardiya Municipality,barbardiya,19.84,13.66,33.5,BARDIYA_Barbardiya
+BARDIYA,Thakurbaba Municipality,thakurbaba,27.47,17.53,45,BARDIYA_Thakurbaba
+BARDIYA,Geruwa Gaunpalika,geruwa,28.48,22.12,50.6,BARDIYA_Geruwa
+BARDIYA,Rajapur Municipality,rajapur,25.16,11.83,36.99,BARDIYA_Rajapur
+BARDIYA,Madhuwan Municipality,madhuwan,19.36,27.58,46.94,BARDIYA_Madhuwan
+BARDIYA,Gulariya Municipality,gulariya,9.43,13.45,22.88,BARDIYA_Gulariya
+BARDIYA,Badhaiyatal Gaunpalika,badhaiyatal,20.79,27.98,48.769999999999996,BARDIYA_Badhaiyatal
+SAPTARI,Saptakoshi Municipality,saptakoshi,8.11,20.6,28.71,SAPTARI_Saptakoshi
+SAPTARI,Kanchanrup Municipality,kanchanrup,10.29,17.62,27.91,SAPTARI_Kanchanrup
+SAPTARI,Agnisair Krishna Sabaran Gaunpalika,agnisairkrishnasabaran,10.44,17.82,28.259999999999998,SAPTARI_Agnisair Krishna Savaran
+SAPTARI,Rupani Gaunpalika,rupani,7.8,21.9,29.7,SAPTARI_Rupani
+SAPTARI,Shambhunath Municipality,shambhunath,13.98,22.27,36.25,SAPTARI_Shambhunath
+SAPTARI,Khadak Municipality,khadak,6.72,26.97,33.69,SAPTARI_Khadak
+SAPTARI,Surunga Municipality,surunga,8.18,25.21,33.39,SAPTARI_Surunga
+SAPTARI,Balan-Bihul Gaunpalika,balanbihul,3.33,23.38,26.71,SAPTARI_Balan Bihul
+SAPTARI,Bode Barsain Municipality,bodebarsain,7.32,21.44,28.76,SAPTARI_Bode Barsain
+SAPTARI,Dakneshwori Municipality,dakneshwori,3.64,22.76,26.400000000000002,SAPTARI_Dakneshwori
+SAPTARI,Rajgadh Gaunpalika,rajgadh,4.7,21.54,26.24,SAPTARI_Belhi Chapena
+SAPTARI,Bishnupur Gaunpalika,bishnupur,5.03,16.08,21.11,SAPTARI_Bishnupur
+SAPTARI,Rajbiraj Municipality,rajbiraj,6.35,15.22,21.57,SAPTARI_Rajbiraj
+SAPTARI,Mahadewa Gaunpalika,mahadewa,3.19,16.8,19.990000000000002,SAPTARI_Mahadeva
+SAPTARI,Tirahut Gaunpalika,tirahut,5.65,17.67,23.32,SAPTARI_Tirahut
+SAPTARI,Hanumannagar Kankalini Municipality,hanumannagarkankalini,3.24,13.08,16.32,SAPTARI_Hanumannagar Kankalini
+SAPTARI,Tilathi Koiladi Gaunpalika,tilathikoiladi,4.92,15.01,19.93,SAPTARI_Tilathi Koiladi
+SAPTARI,Chhinnamasta Gaunpalika,chhinnamasta,5.38,16.65,22.029999999999998,SAPTARI_Chhinnamasta
+SIRAHA,Lahan Municipality,lahan,5.58,21.25,26.83,SIRAHA_Lahan
+SIRAHA,Dhangadhimai Municipality,dhangadhimai,5.51,27.29,32.8,SIRAHA_Dhangadhimai
+SIRAHA,Golbazar Municipality,golbazar,4.22,28.63,32.85,SIRAHA_Golbazar
+SIRAHA,Mirchaiya Municipality,mirchaiya,3.65,32.05,35.699999999999996,SIRAHA_Mirchaiya
+SIRAHA,Karjanha Municipality,karjanha,6,34.85,40.85,SIRAHA_Karjanha
+SIRAHA,Kalyanpur Municipality,kalyanpur,4.06,45.01,49.07,SIRAHA_Kalyanpur
+SIRAHA,Naraha Gaunpalika,naraha,2.63,32.98,35.61,SIRAHA_Naraha
+SIRAHA,Bishnupur Gaunpalika,bishnupur,2.47,36.31,38.78,SIRAHA_Bishnupur
+SIRAHA,Arnama Gaunpalika,arnama,1.66,38.89,40.55,SIRAHA_Arnama
+SIRAHA,Sukhipur Municipality,sukhipur,4.59,30.44,35.03,SIRAHA_Sukhipur
+SIRAHA,Laxmipur Patari Gaunpalika,laxmipurpatari,4.7,37.13,41.830000000000005,SIRAHA_Laxmipur Patari
+SIRAHA,Sakhuwa Nankarkatti Gaunpalika,sakhuwanankarkatti,6.54,31.47,38.01,SIRAHA_Sakhuwanankarkatti
+SIRAHA,Bhagawanpur Gaunpalika,bhagawanpur,5.49,25.58,31.07,SIRAHA_Bhagawanpur
+SIRAHA,Nawarajpur Gaunpalika,nawarajpur,7.88,31.68,39.56,SIRAHA_Nawarajpur
+SIRAHA,Bariyarpatti Gaunpalika,bariyarpatti,3.34,29.88,33.22,SIRAHA_Bariyarpatti
+SIRAHA,Aurahi Gaunpalika,aurahi,2.1,34.05,36.15,SIRAHA_Aurahi
+SIRAHA,Siraha Municipality,siraha,3.82,39.11,42.93,SIRAHA_Siraha
+DHANUSHA,Ganeshman Charnath Municipality,ganeshmancharnath,6.68,34.81,41.49,DHANUSHA_Ganeshman Charnath
+DHANUSHA,Dhanushadham Municipality,dhanushadham,4.75,38.62,43.37,DHANUSHA_Dhanusadham
+DHANUSHA,Mithila Municipality,mithila,11.81,21.5,33.31,DHANUSHA_Mithila
+DHANUSHA,Bateshwor Gaunpalika,bateshwor,11.58,30.17,41.75,DHANUSHA_Bateshwor
+DHANUSHA,Chhireshwornath Municipality,chhireshwornath,2.68,28.27,30.95,DHANUSHA_Chhireshwornath
+DHANUSHA,Laxminiya Gaunpalika,laxminiya,4.17,38.2,42.370000000000005,DHANUSHA_Lakshminiya
+DHANUSHA,Mithila Bihari Municipality,mithilabihari,4.95,36.96,41.910000000000004,DHANUSHA_Mithila Bihari
+DHANUSHA,Hansapur Municipality,hansapur,3.32,42.59,45.910000000000004,DHANUSHA_Hansapur
+DHANUSHA,Sabaila Municipality,sabaila,3.14,43.06,46.2,DHANUSHA_Sabaila
+DHANUSHA,Shahidnagar Municipality,shahidnagar,3.38,42.31,45.690000000000005,DHANUSHA_Sahidnagar
+DHANUSHA,Kamala Municipality,kamala,2.67,46.03,48.7,DHANUSHA_Kamala
+DHANUSHA,Janak Nandini Gaunpalika,janaknandini,4.46,44.86,49.32,DHANUSHA_Janaknandani
+DHANUSHA,Bideha Municipality,bideha,3.68,41.89,45.57,DHANUSHA_Bideha
+DHANUSHA,Aurahi Gaunpalika,aurahi,4.8,43.52,48.32,DHANUSHA_Aaurahi
+DHANUSHA,Janakpurdham Sub-Metropolitian City,janakpurdham,6.04,22.63,28.669999999999998,DHANUSHA_Janakpur
+DHANUSHA,Dhanauji Gaunpalika,dhanauji,4.99,47.89,52.88,DHANUSHA_Dhanauji
+DHANUSHA,Nagarain Municipality,nagarain,6.1,39.99,46.09,DHANUSHA_Nagarain
+DHANUSHA,Mukhiyapatti Musaharmiya Gaunpalika,mukhiyapattimusaharmiya,5.34,30.97,36.31,DHANUSHA_Mukhiyapatti Musarmiya
+MAHOTTARI,Bardibas Municipality,bardibas,13.83,19.78,33.61,MAHOTTARI_Bardibas
+MAHOTTARI,Gaushala Municipality,gaushala,8.3,23.66,31.96,MAHOTTARI_Gaushala
+MAHOTTARI,Sonama Gaunpalika,sonama,2.87,24.27,27.14,MAHOTTARI_Sonama
+MAHOTTARI,Aurahi Municipality,aurahi,3.72,25.7,29.419999999999998,MAHOTTARI_Aurahi
+MAHOTTARI,Bhangaha Municipality,bhangaha,4.33,32.91,37.239999999999995,MAHOTTARI_Bhangaha
+MAHOTTARI,Loharpatti Municipality,loharpatti,2.06,43.75,45.81,MAHOTTARI_Loharpatti
+MAHOTTARI,Balawa Municipality,balawa,4.01,36.91,40.919999999999995,MAHOTTARI_Balwa
+MAHOTTARI,Ram Gopalpur Municipality,ramgopalpur,2.53,29,31.53,MAHOTTARI_Ramgopalpur
+MAHOTTARI,Samsi Gaunpalika,samsi,3.4,34.17,37.57,MAHOTTARI_Samsi
+MAHOTTARI,Manara Shisawa Municipality,manarashisawa,7.02,34.96,41.980000000000004,MAHOTTARI_Manra Siswa
+MAHOTTARI,Ekadara Gaunpalika,ekadara,2.66,30.31,32.97,MAHOTTARI_Ekdanra
+MAHOTTARI,Mahottari Gaunpalika,mahottari,4.61,41.23,45.839999999999996,MAHOTTARI_Mahottari
+MAHOTTARI,Pipara Gaunpalika,pipara,2.36,30.13,32.49,MAHOTTARI_Pipra
+MAHOTTARI,Matihani Municipality,matihani,3.4,36.47,39.87,MAHOTTARI_Matihani
+MAHOTTARI,Jaleshwor Municipality,jaleshwor,6.95,33.23,40.18,MAHOTTARI_Jaleswor
+SARLAHI,Lalbandi Municipality,lalbandi,14.43,18.4,32.83,SARLAHI_Lalbandi
+SARLAHI,Hariwan Municipality,hariwan,12.09,23.67,35.760000000000005,SARLAHI_Hariwan
+SARLAHI,Bagmati Municipality,bagmati,14.21,21.26,35.47,SARLAHI_Bagmati
+SARLAHI,Barahathawa Municipality,barahathawa,6.2,16.01,22.21,SARLAHI_Barahathawa
+SARLAHI,Haripur Municipality,haripur,11.59,20.44,32.03,SARLAHI_Haripur
+SARLAHI,Ishworpur Municipality,ishworpur,12.66,22.04,34.7,SARLAHI_Ishworpur
+SARLAHI,Haripurwa Municipality,haripurwa,6.57,20.9,27.47,SARLAHI_Haripurwa
+SARLAHI,Parsa Gaunpalika,parsa,6.37,20.7,27.07,SARLAHI_Parsa
+SARLAHI,Brahmapuri Gaunpalika,brahmapuri,6.94,22.5,29.44,SARLAHI_Bramhapuri
+SARLAHI,Chandranagar Gaunpalika,chandranagar,4.63,18.32,22.95,SARLAHI_Chandranagar
+SARLAHI,Kabilashi Municipality,kabilashi,8.03,19.11,27.14,SARLAHI_Kabilasi
+SARLAHI,Chakraghatta Gaunpalika,chakraghatta,1.85,18.56,20.41,SARLAHI_Chakraghatta
+SARLAHI,Basbariya Gaunpalika,basbariya,4.99,16.38,21.369999999999997,SARLAHI_Basbariya
+SARLAHI,Dhanakaul Gaunpalika,dhanakaul,3.23,10.56,13.790000000000001,SARLAHI_Dhankaul
+SARLAHI,Ramnagar Gaunpalika,ramnagar,1.13,8.05,9.18,SARLAHI_Ramnagar
+SARLAHI,Balara Municipality,balara,2.99,9,11.99,SARLAHI_Balara
+SARLAHI,Godaita Municipality,godaita,2.53,13.89,16.42,SARLAHI_Godaita
+SARLAHI,Bishnu Gaunpalika,bishnu,2.37,9.6,11.969999999999999,SARLAHI_Bishnu
+SARLAHI,Kaudena Gaunpalika,kaudena,4.66,17.04,21.7,SARLAHI_Kaudena
+SARLAHI,Malangawa Municipality,malangawa,7.02,16.3,23.32,SARLAHI_Malangawa
+RAUTAHAT,Chandrapur Municipality,chandrapur,14.6,13.22,27.82,RAUTAHAT_Chandrapur
+RAUTAHAT,Gujara Municipality,gujara,12.45,16.46,28.91,RAUTAHAT_Gujara
+RAUTAHAT,Phatuwa Bijayapur Municipality,phatuwabijayapur,9.75,10.46,20.21,RAUTAHAT_Phatuwa Bijayapur
+RAUTAHAT,Katahariya Municipality,katahariya,2.5,8.17,10.67,RAUTAHAT_Katahariya
+RAUTAHAT,Brindaban Municipality,brindaban,5.5,16.26,21.76,RAUTAHAT_Brindaban
+RAUTAHAT,Gadhimai Municipality,gadhimai,3.18,13.65,16.830000000000002,RAUTAHAT_Gadhimai
+RAUTAHAT,Madhav Narayan Municipality,madhavnarayan,5.66,11.87,17.53,RAUTAHAT_Madhav Narayan
+RAUTAHAT,Garuda Municipality,garuda,4.26,14.14,18.4,RAUTAHAT_Garuda
+RAUTAHAT,Dewahi Gonahi Municipality,dewahigonahi,4.23,15.91,20.14,RAUTAHAT_Dewahhi Gonahi
+RAUTAHAT,Maulapur Municipality,maulapur,1.99,6.11,8.1,RAUTAHAT_Maulapur
+RAUTAHAT,Boudhimai Municipality,boudhimai,7.93,7.82,15.75,RAUTAHAT_Baudhimai
+RAUTAHAT,Paroha Municipality,paroha,4.14,17.47,21.61,RAUTAHAT_Paroha
+RAUTAHAT,Rajpur Municipality,rajpur,5.27,21.12,26.39,RAUTAHAT_Rajpur
+RAUTAHAT,Yamunamai Gaunpalika,yamunamai,5.9,23.86,29.759999999999998,RAUTAHAT_Yemunamai
+RAUTAHAT,Durga Bhagawati Gaunpalika,durgabhagawati,9.55,14.38,23.93,RAUTAHAT_Durga Bhagwati
+RAUTAHAT,Rajdevi Municipality,rajdevi,9.58,12.12,21.7,RAUTAHAT_Rajdevi
+RAUTAHAT,Gaur Municipality,gaur,10.71,10.16,20.87,RAUTAHAT_Gaur
+RAUTAHAT,Ishanath Municipality,ishanath,7.5,16.01,23.51,RAUTAHAT_Ishanath
+BARA,Nijagadh Municipality,nijagadh,16.76,18.74,35.5,BARA_Nijgadh
+BARA,Kolhabi Municipality,kolhabi,15.71,12.66,28.37,BARA_Kolhabi
+BARA,Jitpur Simara Sub-Metropolitian City,jitpursimara,10.91,13.21,24.12,BARA_Jitpur Simara
+BARA,Parawanipur Gaunpalika,parawanipur,2.47,5.99,8.46,BARA_Parwanipur
+BARA,Prasauni Gaunpalika,prasauni,6.83,8.67,15.5,BARA_Prasauni
+BARA,Bishrampur Gaunpalika,bishrampur,4.09,5.35,9.44,BARA_Bishrampur
+BARA,Pheta Gaunpalika,pheta,3.83,12.02,15.85,BARA_Pheta
+BARA,Kalaiya Sub-Metropolitian City,kalaiya,5.71,10.12,15.829999999999998,BARA_Kalaiya
+BARA,Karaiyamai Gaunpalika,karaiyamai,7.29,8.99,16.28,BARA_Karaiyamai
+BARA,Baragadhi Gaunpalika,baragadhi,8.12,8.97,17.09,BARA_Baragadhi
+BARA,Aadarsha Kotwal Gaunpalika,aadarshakotwal,4.79,10.8,15.59,BARA_Adarshkotwal
+BARA,Simroungadh Municipality,simroungadh,4.63,9.76,14.39,BARA_Simraungadh
+BARA,Pacharauta Municipality,pacharauta,5.19,11.06,16.25,BARA_Pacharauta
+BARA,Mahagadhimai Municipality,mahagadhimai,8.36,8.55,16.91,BARA_Mahagadhimai
+BARA,Devtal Gaunpalika,devtal,6.98,8.92,15.9,BARA_Devtal
+BARA,Subarna Gaunpalika,subarna,2.7,9.93,12.629999999999999,BARA_Suwarna
+PARSA,Thori Gaunpalika,thori,33.2,28.35,61.550000000000004,PARSA_Thori
+PARSA,Jirabhawani Gaunpalika,jirabhawani,15.89,7.19,23.080000000000002,PARSA_Jirabhawani
+PARSA,Jagarnathpur Gaunpalika,jagarnathpur,6.95,5.09,12.04,PARSA_Jagarnathpur
+PARSA,Paterwa Sugauli Gaunpalika,paterwasugauli,13.68,10.37,24.049999999999997,PARSA_Paterwasugauli
+PARSA,Sakhuwa Prasauni Gaunpalika,sakhuwaprasauni,15.6,9.64,25.240000000000002,PARSA_SakhuwaPrasauni
+PARSA,Parsagadhi Municipality,parsagadhi,10.36,10.69,21.049999999999997,PARSA_Parsagadhi
+PARSA,Birgunj Metropolitian City,birgunj,5.29,6.95,12.24,PARSA_Birgunj
+PARSA,Bahudarmai Municipality,bahudarmai,3.59,7.49,11.08,PARSA_Bahudaramai
+PARSA,Pokhariya Municipality,pokhariya,6.06,6.02,12.079999999999998,PARSA_Pokhariya
+PARSA,Kalikamai Gaunpalika,kalikamai,4.08,6.65,10.73,PARSA_Kalikamai
+PARSA,Dhobini Gaunpalika,dhobini,6.46,6.06,12.52,PARSA_Dhobini
+PARSA,Chhipaharmai Gaunpalika,chhipaharmai,3.99,5.3,9.29,PARSA_Chhipaharmai
+PARSA,Pakaha Mainpur Gaunpalika,pakahamainpur,2.63,6.8,9.43,PARSA_Pakahamainpur
+PARSA,Bindabasini Gaunpalika,bindabasini,6.24,10.82,17.060000000000002,PARSA_Bindabasini
+BAJURA,Himali Gaunpalika,himali,20.47,8.46,28.93,BAJURA_Himali
+BAJURA,Gaumul Gaunpalika,gaumul,27.21,14.04,41.25,BAJURA_Gaumul
+BAJURA,Budhinanda Municipality,budhinanda,17.2,18.8,36,BAJURA_Budhinanda
+BAJURA,Swamikartik Khapar Gaunpalika,swamikartikkhapar,29.38,11.52,40.9,BAJURA_Swami Kartik
+BAJURA,Jagannath Gaunpalika,jagannath,15.32,19.8,35.120000000000005,BAJURA_Pandav Gupha
+BAJURA,Badimalika Municipality,badimalika,16.26,10.58,26.840000000000003,BAJURA_Badimalika
+BAJURA,Khaptad Chhededaha Gaunpalika,khaptadchhededaha,13.93,31.11,45.04,BAJURA_Chhededaha
+BAJURA,Budhiganga Municipality,budhiganga,22.05,37.09,59.14,BAJURA_Budhiganga
+BAJURA,Tribeni Municipality,tribeni,17.34,29.9,47.239999999999995,BAJURA_Tribeni
+BAJHANG,Saipal Gaunpalika,saipal,9.4,4.25,13.65,BAJHANG_Kanda
+BAJHANG,Bungal Municipality,bungal,10.11,25.66,35.769999999999996,BAJHANG_Bungal
+BAJHANG,Surma Gaunpalika,surma,5.76,8.56,14.32,BAJHANG_Surma
+BAJHANG,Talkot Gaunpalika,talkot,21.75,35.61,57.36,BAJHANG_Talkot
+BAJHANG,Masta Gaunpalika,masta,25.07,42.75,67.82,BAJHANG_Masta
+BAJHANG,Jayaprithbi Municipality,jayaprithbi,26.11,26.81,52.92,BAJHANG_JayaPrithivi
+BAJHANG,Chhabis Pathibhara Gaunpalika,chhabispathibhara,21.92,35.05,56.97,BAJHANG_Chabispathivera
+BAJHANG,Durgathali Gaunpalika,durgathali,20.45,41.05,61.5,BAJHANG_Durgathali
+BAJHANG,Kedarsyun Gaunpalika,kedarsyun,13.66,35.34,49,BAJHANG_Kedarseu
+BAJHANG,Bitthadchir Gaunpalika,bitthadchir,12.32,24.94,37.260000000000005,BAJHANG_Bithadchir
+BAJHANG,Thalara Gaunpalika,thalara,21.98,49.18,71.16,BAJHANG_Thalara
+BAJHANG,Khaptad Chhanna Gaunpalika,khaptadchhanna,29.66,46.42,76.08,BAJHANG_Khaptadchhanna
+DARCHULA,Byas Gaunpalika,byas,36.77,23.71,60.480000000000004,DARCHULA_Byas
+DARCHULA,Duhun Gaunpalika,duhun,33.24,20.58,53.82,DARCHULA_Dunhu
+DARCHULA,Mahakali Municipality,mahakali,27.43,14.31,41.74,DARCHULA_Mahakali
+DARCHULA,Naugad  Gaunpalika,naugad,25.28,22.22,47.5,DARCHULA_Naugad
+DARCHULA,Apihimal Gaunpalika,apihimal,31.37,7.45,38.82,DARCHULA_Apihimal
+DARCHULA,Marma Gaunpalika,marma,20.2,20.69,40.89,DARCHULA_Marma
+DARCHULA,Shailyashikhar Municipality,shailyashikhar,18.42,16.4,34.82,DARCHULA_Shailyashikhar
+DARCHULA,Malikarjun Gaunpalika,malikarjun,23.66,16.95,40.61,DARCHULA_Malikaarjun
+DARCHULA,Lekam Gaunpalika,lekam,20.96,20.07,41.03,DARCHULA_Lekam
+BAITADI,Dilasaini Gaunpalika,dilasaini,14.19,15.26,29.45,BAITADI_Dilasaini
+BAITADI,Dogada Kedar Gaunpalika,dogadakedar,17.47,26.2,43.67,BAITADI_Dogadakedar
+BAITADI,Puchaundi Municipality,puchaundi,10.58,18.07,28.65,BAITADI_Purchaudi
+BAITADI,Surnaya Gaunpalika,surnaya,16.76,27.6,44.36,BAITADI_Surnaya
+BAITADI,Dasharathchand Municipality,dasharathchand,24.49,25.02,49.51,BAITADI_Dasharathchanda
+BAITADI,Pancheshwor Gaunpalika,pancheshwor,12.93,42.59,55.52,BAITADI_Pancheshwar
+BAITADI,Shivanath Gaunpalika,shivanath,8.85,39.14,47.99,BAITADI_Shivanath
+BAITADI,Melauli Municipality,melauli,19.93,32.69,52.62,BAITADI_Melauli
+BAITADI,Patan Municipality,patan,20.01,26.28,46.290000000000006,BAITADI_Patan
+BAITADI,Sigas Gaunpalika,sigas,15.09,24.96,40.05,BAITADI_Sigas
+DADELDHURA,Nawadurga Gaunpalika,nawadurga,15.01,41.96,56.97,DADELDHURA_Nawadurga
+DADELDHURA,Amargadhi Municipality,amargadhi,15.8,17.81,33.61,DADELDHURA_Amargadhi
+DADELDHURA,Ajayameru Gaunpalika,ajayameru,24.96,23.26,48.22,DADELDHURA_Ajaymeru
+DADELDHURA,Bhageshwor Gaunpalika,bhageshwor,25.66,20.44,46.1,DADELDHURA_Bhageshwar
+DADELDHURA,Parashuram Municipality,parashuram,18.03,35.94,53.97,DADELDHURA_Parashuram
+DADELDHURA,Aalital Gaunpalika,aalital,14.29,24.56,38.849999999999994,DADELDHURA_Alital
+DADELDHURA,Ganyapdhura Gaunpalika,ganyapdhura,17.8,41.54,59.34,DADELDHURA_Ganayapdhura
+DOTI,Purbichouki Gaunpalika,purbichouki,12.14,47.63,59.77,DOTI_Purbichauki
+DOTI,Sayal Gaunpalika,sayal,10.01,40.72,50.73,DOTI_Sayal
+DOTI,Aadarsha Gaunpalika,aadarsha,9.14,53.71,62.85,DOTI_Adharsha
+DOTI,Shikhar Municipality,shikhar,14.3,43.4,57.7,DOTI_Shikhar
+DOTI,Dipayal Silgadhi Municipality,dipayalsilgadhi,14.48,34.99,49.47,DOTI_Dipayal Silgadi
+DOTI,K.I. Singh Gaunpalika,kisingh,11.52,49,60.519999999999996,DOTI_K I Singh
+DOTI,Bogatan Phudsil Gaunpalika,bogatanphudsil,16.54,35.99,52.53,DOTI_Bogtan
+DOTI,Badi Kedar Gaunpalika,badikedar,18.14,18.55,36.69,DOTI_Badikedar
+DOTI,Jorayal Gaunpalika,jorayal,17.27,15.25,32.519999999999996,DOTI_Jorayal
+ACHHAM,Panchdebal Binayak Municipality,panchdebalbinayak,19.73,38.73,58.459999999999994,ACHHAM_Panchadewal Binayak
+ACHHAM,Ramaroshan Gaunpalika,ramaroshan,15.27,32.02,47.290000000000006,ACHHAM_Ramaroshan
+ACHHAM,Mellekh Gaunpalika,mellekh,17.62,40.26,57.879999999999995,ACHHAM_Mellekh
+ACHHAM,Sanphebagar Municipality,sanphebagar,24.83,40.12,64.94999999999999,ACHHAM_Sanphebagar
+ACHHAM,Chaurpati Gaunpalika,chaurpati,14.01,51.88,65.89,ACHHAM_Chaurpati
+ACHHAM,Mangalsen Municipality,mangalsen,16.17,41.93,58.1,ACHHAM_Mangalsen
+ACHHAM,Bannigadhi Jayagadh Gaunpalika,bannigadhijayagadh,21.41,50.13,71.54,ACHHAM_Bannigadhi Jayagadh
+ACHHAM,Kamal bazar Municipality,kamalbazar,17.88,47.95,65.83,ACHHAM_Kamalbazar
+ACHHAM,Dhakari Gaunpalika,dhakari,7.18,27.46,34.64,ACHHAM_Dhakari
+ACHHAM,Turmakhand Gaunpalika,turmakhand,9.74,24.46,34.2,ACHHAM_Turmakhad
+KAILALI,Mohanyal Gaunpalika,mohanyal,10.35,28.48,38.83,KAILALI_Mohanyal
+KAILALI,Chure Gaunpalika,chure,8.92,16.51,25.43,KAILALI_Chure
+KAILALI,Godawari Municipality,godawari,12.1,28.5,40.6,KAILALI_Godawari
+KAILALI,Gauriganga Municipality,gauriganga,13.1,38.23,51.33,KAILALI_Gauriganga
+KAILALI,Ghodaghodi Municipality,ghodaghodi,12.53,34.96,47.49,KAILALI_Ghodaghodi
+KAILALI,Bardagoriya Gaunpalika,bardagoriya,10.96,31.03,41.99,KAILALI_Bardagoriya
+KAILALI,Lamki Chuha Municipality,lamkichuha,13.65,37.19,50.839999999999996,KAILALI_Lamkichuha
+KAILALI,Janaki Gaunpalika,janaki,13.87,34.81,48.68,KAILALI_Janaki
+KAILALI,Joshipur Gaunpalika,joshipur,13.57,21.35,34.92,KAILALI_Joshipur
+KAILALI,Tikapur Municipality,tikapur,13.48,29.46,42.94,KAILALI_Tikapur
+KAILALI,Bhajani Municipality,bhajani,12.25,20.83,33.08,KAILALI_Bhajani
+KAILALI,Kailari Gaunpalika,kailari,21.13,14.49,35.62,KAILALI_Kailari
+KAILALI,Dhangadhi Sub-Metropolitian City,dhangadhi,12.36,17.12,29.48,KAILALI_Dhangadhi
+KANCHANPUR,Krishnapur Municipality,krishnapur,13.04,29.08,42.12,KANCHANPUR_Krishnapur
+KANCHANPUR,Shuklaphanta Municipality,shuklaphanta,19.48,35.49,54.97,KANCHANPUR_Shuklaphanta
+KANCHANPUR,Bedkot Municipality,bedkot,16.16,30.43,46.59,KANCHANPUR_Bedkot
+KANCHANPUR,Bhimdatta Municipality,bhimdatta,17.51,25.55,43.06,KANCHANPUR_Bhimdatta
+KANCHANPUR,Dodhara Chandani Municipality,dodharachandani,8.63,49.19,57.82,KANCHANPUR_Mahakali
+KANCHANPUR,Laljhadi Gaunpalika,laljhadi,11.63,21.77,33.4,KANCHANPUR_Laljhadi
+KANCHANPUR,Punarbas Municipality,punarbas,14.47,41.55,56.019999999999996,KANCHANPUR_Punarbas
+KANCHANPUR,Belouri Municipality,belouri,20.14,26.77,46.91,KANCHANPUR_Belauri
+KANCHANPUR,Beldandi Gaunpalika,beldandi,16.78,44.71,61.49,KANCHANPUR_Beldandi
